@@ -1,4 +1,4 @@
-package com.voyahmods.ui.oem;
+package dev.anomalyy.voyahuilib.oem;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -10,7 +10,7 @@ import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import com.voyahmods.ui.R;
+import dev.anomalyy.voyahuilib.R;
 
 /**
  * OEM full-height pill slider widget (brightness / volume) with edit-mode touch shield

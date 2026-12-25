@@ -1,4 +1,4 @@
-package com.voyahmods.ui.oem;
+package dev.anomalyy.voyahuilib.oem;
 
 import android.content.Context;
 import android.text.TextUtils;
@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
-import com.voyahmods.ui.R;
+import dev.anomalyy.voyahuilib.R;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.voyahmods.ui.oem;
+package dev.anomalyy.voyahuilib.oem;
 
 import android.content.Context;
 import android.graphics.Rect;
@@ -8,7 +8,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 
-import com.voyahmods.ui.R;
+import dev.anomalyy.voyahuilib.R;
 
 import java.util.ArrayList;
 import java.util.Collections;

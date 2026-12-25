@@ -1,4 +1,4 @@
-package com.voyahmods.ui.oem;
+package dev.anomalyy.voyahuilib.oem;
 
 import android.content.Context;
 import android.util.AttributeSet;
@@ -8,7 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.voyahmods.ui.R;
+import dev.anomalyy.voyahuilib.R;
 
 /**
  * Floating OEM edit-mode widget palette container (#F223272A, 26dp corners, zero stroke).

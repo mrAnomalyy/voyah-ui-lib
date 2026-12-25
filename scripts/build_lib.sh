@@ -2,7 +2,7 @@
 set -e
 
 # ==============================================================================
-# Pure Android SDK Build Script for voyah-ui-lib (com.voyahmods.ui)
+# Pure Android SDK Build Script for voyah-ui-lib (dev.anomalyy.voyahuilib)
 # Zero Gradle: aapt2 + javac (-source 8 -target 8) + jar + zip (.aar)
 # ==============================================================================
 
@@ -81,7 +81,7 @@ if [ ! -f "$MANIFEST" ]; then
 fi
 
 echo "========================================================"
-echo "  Building voyah-ui-lib (com.voyahmods.ui)"
+echo "  Building voyah-ui-lib (dev.anomalyy.voyahuilib)"
 echo "  Java:        $(javac -version 2>&1)"
 echo "  aapt2:       $AAPT2"
 echo "  android.jar: $ANDROID_JAR"
