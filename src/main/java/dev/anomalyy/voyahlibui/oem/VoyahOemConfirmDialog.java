@@ -6,8 +6,8 @@ import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.FrameLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import dev.anomalyy.voyahlibui.R;
@@ -36,7 +36,9 @@ public class VoyahOemConfirmDialog {
     private Runnable onDismiss = null;
 
     private View overlayView;
-    private CheckBox checkBoxView;
+    private View switchRowView;
+    private Switch switchView;
+    private TextView switchLabelView;
     private boolean dismissedOnce = false;
 
     public VoyahOemConfirmDialog(Context context) {
@@ -67,18 +69,26 @@ public class VoyahOemConfirmDialog {
         return this;
     }
 
-    public VoyahOemConfirmDialog setCheckbox(String label, boolean defaultChecked) {
+    public VoyahOemConfirmDialog setSwitch(String label, boolean defaultChecked) {
         this.checkboxLabel = label;
         this.checkboxChecked = defaultChecked;
         applyCheckbox();
         return this;
     }
 
-    public boolean isCheckboxChecked() {
-        if (checkBoxView != null) {
-            return checkBoxView.isChecked();
+    public VoyahOemConfirmDialog setCheckbox(String label, boolean defaultChecked) {
+        return setSwitch(label, defaultChecked);
+    }
+
+    public boolean isSwitchChecked() {
+        if (switchView != null) {
+            return switchView.isChecked();
         }
         return checkboxChecked;
+    }
+
+    public boolean isCheckboxChecked() {
+        return isSwitchChecked();
     }
 
     public VoyahOemConfirmDialog setCancelButton(String label, Runnable onCancel) {
@@ -111,7 +121,18 @@ public class VoyahOemConfirmDialog {
         View card = overlayView.findViewById(R.id.voyah_confirm_card);
         TextView tvTitle = overlayView.findViewById(R.id.voyah_confirm_title);
         TextView tvMessage = overlayView.findViewById(R.id.voyah_confirm_message);
-        checkBoxView = overlayView.findViewById(R.id.voyah_confirm_checkbox);
+        switchRowView = overlayView.findViewById(R.id.voyah_confirm_checkbox_row);
+        switchView = overlayView.findViewById(R.id.voyah_confirm_checkbox);
+        switchLabelView = overlayView.findViewById(R.id.voyah_confirm_checkbox_label);
+
+        if (switchRowView != null) {
+            switchRowView.setOnClickListener(v -> {
+                if (switchView != null) {
+                    v.playSoundEffect(SoundEffectConstants.CLICK);
+                    switchView.toggle();
+                }
+            });
+        }
 
         if (tvTitle != null) {
             tvTitle.setTypeface(VoyahOemTokens.regularTypeface());
@@ -169,24 +190,36 @@ public class VoyahOemConfirmDialog {
             }
             overlayView = null;
         }
-        checkBoxView = null;
+        switchRowView = null;
+        switchView = null;
+        switchLabelView = null;
     }
 
     private void applyCheckbox() {
         if (overlayView == null) return;
-        if (checkBoxView == null) {
-            checkBoxView = overlayView.findViewById(R.id.voyah_confirm_checkbox);
+        if (switchRowView == null) {
+            switchRowView = overlayView.findViewById(R.id.voyah_confirm_checkbox_row);
         }
-        if (checkBoxView == null) return;
+        if (switchView == null) {
+            switchView = overlayView.findViewById(R.id.voyah_confirm_checkbox);
+        }
+        if (switchLabelView == null) {
+            switchLabelView = overlayView.findViewById(R.id.voyah_confirm_checkbox_label);
+        }
+        if (switchRowView == null || switchView == null) return;
 
-        checkBoxView.setTypeface(VoyahOemTokens.regularTypeface());
+        if (switchLabelView != null) {
+            switchLabelView.setTypeface(VoyahOemTokens.regularTypeface());
+        }
         if (checkboxLabel != null && !checkboxLabel.isEmpty()) {
-            checkBoxView.setVisibility(View.VISIBLE);
-            checkBoxView.setText(checkboxLabel);
-            checkBoxView.setChecked(checkboxChecked);
+            switchRowView.setVisibility(View.VISIBLE);
+            if (switchLabelView != null) {
+                switchLabelView.setText(checkboxLabel);
+            }
+            switchView.setChecked(checkboxChecked);
         } else {
-            checkBoxView.setVisibility(View.GONE);
-            checkBoxView.setChecked(false);
+            switchRowView.setVisibility(View.GONE);
+            switchView.setChecked(false);
         }
     }
 

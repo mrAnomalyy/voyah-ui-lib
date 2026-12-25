@@ -37,20 +37,45 @@
             android:textColor="@color/voyah_oem_text_body"
             android:textSize="22sp" />
 
-        <CheckBox
-            android:id="@+id/voyah_confirm_checkbox"
+        <LinearLayout
+            android:id="@+id/voyah_confirm_checkbox_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:buttonTint="@color/voyah_oem_tile_active"
-            android:fontFamily="sans-serif"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
             android:minHeight="56dp"
-            android:paddingStart="12dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp"
-            android:textColor="#FFFFFFFF"
-            android:textSize="22sp"
-            android:visibility="gone" />
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <Switch
+                android:id="@+id/voyah_confirm_checkbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:clickable="false"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:showText="false"
+                android:switchMinWidth="72dp"
+                android:thumb="@drawable/voyah_oem_switch_thumb"
+                android:thumbTint="@null"
+                android:track="@drawable/voyah_oem_switch_track"
+                android:trackTint="@null" />
+
+            <TextView
+                android:id="@+id/voyah_confirm_checkbox_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif"
+                android:textColor="#FFFFFFFF"
+                android:textSize="22sp" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

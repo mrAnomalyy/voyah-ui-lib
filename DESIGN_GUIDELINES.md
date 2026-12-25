@@ -20,6 +20,14 @@
 
 ---
 
+## 2.1. Жёсткое правило: никаких `CheckBox` (Zero-Checkbox Rule)
+
+- **ЗАПРЕЩЕНО использовать `CheckBox`** в любых компонентах и диалогах библиотеки (`VoyahOem*` и `VoyahOled*`). Чекбоксы выглядят устаревшими и не соответствуют нативному UI автомобиля.
+- Для любых бинарных переключателей используется **только `Switch`** в стиле VOYAH (`@drawable/voyah_oem_switch_track` / `@drawable/voyah_oem_switch_thumb` для OEM без `<stroke>`, `@drawable/voyah_oled_switch_track` / `@drawable/voyah_oled_switch_thumb` для OLED).
+- Референсные скриншоты нативного приложения «Машина» (`com.voyah.car`): [docs/reference/mashina/](docs/reference/mashina/README.md).
+
+---
+
 ## 3. Цветовая палитра (Night OEM)
 
 | Элемент | Ресурс / значение | Скругление | Примечание |
@@ -63,6 +71,7 @@
 ## 6. Чек-лист проверки OEM-компонентов
 
 - [ ] Отсутствуют `<stroke>`-обводки на плитках, диалогах, попапах, палитре и pill-кнопках.
+- [ ] **Нет ни одного `CheckBox`** — все бинарные переключатели реализованы только через `Switch`.
 - [ ] Для диалогов/попапов используется нейтральный `#FF23272A` (`@drawable/voyah_oem_dialog_card_bg`), для палитры `#F223272A` (`@drawable/voyah_oem_palette_bg`) со скруглением `26dp` на всех 4 углах и без разделителя под заголовком.
 - [ ] Используется модальный scrim `#D9090B0E` (`@color/voyah_oem_scrim`).
 - [ ] Применён системный `sans-serif` Regular (без `sans-serif-medium` и `bold`), базовый кегль подписей шторки — `26sp`.

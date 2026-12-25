@@ -47,6 +47,31 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 
 ## Быстрый старт / Quick Usage
 
+### Storybook и скриншоты компонентов
+
+В репозиторий добавлено минимальное APK-приложение сторибука (`storybook/`, собирается без Gradle через `aapt2 + javac + d8 + apksigner`) и скрипты для быстрой генерации скриншотов на подключенном автомобиле или Android-эмуляторе:
+
+```bash
+# Собрать APK сторибука (build/storybook/voyah-ui-storybook.apk)
+./scripts/build_storybook.sh
+
+# Снять все 8 экранов сторибука в docs/storybook/ и сгенерировать docs/storybook/README.md
+./scripts/capture_storybook.sh -s aaeb4f94 --build
+
+# Снять референсный скриншот открытого экрана нативного приложения «Машина» в docs/reference/mashina/
+./scripts/capture_mashina_ref.sh -s aaeb4f94 main
+```
+
+Покрытые экраны сторибука:
+- `01_oem_overview` — `VoyahMatrixLayout` (`5×4`) с плитками, слайдерами и сегментным переключателем
+- `02_oem_tiles` — все состояния `VoyahOemTileView` (неактивная, активная, с подзаголовком, бейджи `+`/`—`, режим палитры)
+- `03_oem_sliders` — `VoyahOemSliderView` (0%, 35%, 70%, 100%, режим редактирования)
+- `04_oem_segments` — `VoyahOemSegmentBar` (текст, иконки + текст, 2 опции)
+- `05_oem_palette` — `VoyahOemPaletteView` (`460dp`, `#F223272A`, элементы в нейтральном состоянии)
+- `06_oem_picker_dialog` — `VoyahOemPickerDialog` (scrim `#D9090B0E`, карточка `#FF23272A`, векторная галочка, кнопки)
+- `07_oem_confirm_dialog` — `VoyahOemConfirmDialog` (заголовок, текст, чекбокс, pill-кнопки)
+- `08_oled_components` — `VoyahOledToggleRow`, кнопки, статус-пилюля и seekbar
+
 ### `VoyahMatrixLayout` & `VoyahOemTileView`
 ```java
 VoyahMatrixLayout matrix = findViewById(R.id.grid_tiles);

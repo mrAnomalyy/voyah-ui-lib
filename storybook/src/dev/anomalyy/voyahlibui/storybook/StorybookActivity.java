@@ -1,0 +1,624 @@
+package dev.anomalyy.voyahlibui.storybook;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import java.util.Arrays;
+import java.util.List;
+
+import dev.anomalyy.voyahlibui.R;
+import dev.anomalyy.voyahlibui.oem.VoyahMatrixLayout;
+import dev.anomalyy.voyahlibui.oem.VoyahOemConfirmDialog;
+import dev.anomalyy.voyahlibui.oem.VoyahOemPaletteView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemPickerDialog;
+import dev.anomalyy.voyahlibui.oem.VoyahOemSegmentBar;
+import dev.anomalyy.voyahlibui.oem.VoyahOemSliderView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemTileView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemTokens;
+import dev.anomalyy.voyahlibui.oled.VoyahOledToggleRow;
+
+/**
+ * Interactive & script-capturable Storybook Activity for voyah-ui-lib.
+ *
+ * Launch a specific story cleanly for screenshot capture:
+ *   adb shell am start -n dev.anomalyy.voyahlibui.storybook/.StorybookActivity \
+ *       --es story 01_oem_overview --ez capture true
+ */
+public class StorybookActivity extends Activity {
+
+    public static final String[] STORY_IDS = new String[]{
+            "01_oem_overview",
+            "02_oem_tiles",
+            "03_oem_sliders",
+            "04_oem_segments",
+            "05_oem_palette",
+            "06_oem_picker_dialog",
+            "07_oem_confirm_dialog",
+            "08_oled_components"
+    };
+
+    private FrameLayout rootHost;
+    private int currentIndex = 0;
+    private boolean captureMode = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        getWindow().setFlags(
+                WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN
+        );
+
+        rootHost = new FrameLayout(this);
+        rootHost.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(rootHost);
+
+        hideSystemUi();
+        handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        hideSystemUi();
+        handleIntent(intent);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            hideSystemUi();
+        }
+    }
+
+    private void hideSystemUi() {
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
+    }
+
+    private void handleIntent(Intent intent) {
+        if (intent != null) {
+            captureMode = intent.getBooleanExtra("capture", false);
+            String storyId = intent.getStringExtra("story");
+            if (storyId != null) {
+                for (int i = 0; i < STORY_IDS.length; i++) {
+                    if (STORY_IDS[i].equals(storyId)) {
+                        currentIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+        renderStory(STORY_IDS[currentIndex]);
+    }
+
+    private void renderStory(String storyId) {
+        rootHost.removeAllViews();
+
+        FrameLayout stage = new FrameLayout(this);
+        stage.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        rootHost.addView(stage);
+
+        if ("01_oem_overview".equals(storyId)) {
+            buildOemOverview(stage);
+        } else if ("02_oem_tiles".equals(storyId)) {
+            buildOemTiles(stage);
+        } else if ("03_oem_sliders".equals(storyId)) {
+            buildOemSliders(stage);
+        } else if ("04_oem_segments".equals(storyId)) {
+            buildOemSegments(stage);
+        } else if ("05_oem_palette".equals(storyId)) {
+            buildOemPalette(stage);
+        } else if ("06_oem_picker_dialog".equals(storyId)) {
+            buildOemPickerDialog(stage);
+        } else if ("07_oem_confirm_dialog".equals(storyId)) {
+            buildOemConfirmDialog(stage);
+        } else if ("08_oled_components".equals(storyId)) {
+            buildOledComponents(stage);
+        } else {
+            buildOemOverview(stage);
+        }
+
+        if (!captureMode) {
+            addInteractiveNavOverlay(storyId);
+        }
+    }
+
+    private void addInteractiveNavOverlay(String storyId) {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        int padH = dp(16);
+        int padV = dp(8);
+        bar.setPadding(padH, padV, padH, padV);
+
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setColor(0xCC191D22);
+        pillBg.setCornerRadius(dp(24));
+        bar.setBackground(pillBg);
+
+        Button prev = makeNavButton("<");
+        prev.setOnClickListener(v -> {
+            currentIndex = (currentIndex - 1 + STORY_IDS.length) % STORY_IDS.length;
+            renderStory(STORY_IDS[currentIndex]);
+        });
+
+        TextView label = new TextView(this);
+        label.setText((currentIndex + 1) + "/" + STORY_IDS.length + "  " + storyId);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        label.setPadding(dp(16), 0, dp(16), 0);
+
+        Button next = makeNavButton(">");
+        next.setOnClickListener(v -> {
+            currentIndex = (currentIndex + 1) % STORY_IDS.length;
+            renderStory(STORY_IDS[currentIndex]);
+        });
+
+        bar.addView(prev);
+        bar.addView(label);
+        bar.addView(next);
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+        );
+        lp.bottomMargin = dp(20);
+        rootHost.addView(bar, lp);
+    }
+
+    private Button makeNavButton(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        b.setAllCaps(false);
+        b.setBackgroundResource(R.drawable.voyah_oem_pill_btn_secondary);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56), dp(40));
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    // =========================================================================
+    // 01: OEM Overview (5x4 VoyahMatrixLayout)
+    // =========================================================================
+    private void buildOemOverview(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        VoyahMatrixLayout matrix = new VoyahMatrixLayout(this);
+        matrix.setConfig(VoyahMatrixLayout.MatrixConfig.unified5x4());
+
+        VoyahOemTileView wifi = makeTile("Wi-Fi", "Home_5G", R.drawable.voyah_ic_adb_wifi, true);
+        VoyahOemTileView usb = makeTile("USB ADB", "Подключено", R.drawable.voyah_ic_adb_usb, true);
+        VoyahOemTileView settings = makeTile("Настройки", null, R.drawable.voyah_ic_settings_gear, false);
+        VoyahOemTileView booking = makeTile("Зарядка", "По расписанию", R.drawable.voyah_ic_booking, false);
+        VoyahOemTileView wheel = makeTile("Подогрев руля", null, R.drawable.voyah_ic_steering_wheel, true);
+        VoyahOemTileView eco = makeTile("Эко", null, R.drawable.voyah_ic_drive_eco, false);
+        VoyahOemTileView comfort = makeTile("Комфорт", null, R.drawable.voyah_ic_drive_comfort, true);
+        VoyahOemTileView sport = makeTile("Спорт", null, R.drawable.voyah_ic_drive_sport, false);
+        VoyahOemTileView snow = makeTile("Снег", null, R.drawable.voyah_ic_drive_snow, false);
+        VoyahOemTileView custom = makeTile("Индивидуальный", null, R.drawable.voyah_ic_drive_individual, false);
+
+        VoyahOemSliderView brightness = new VoyahOemSliderView(this);
+        brightness.setLabel("Яркость экрана");
+        brightness.setIcon(R.drawable.voyah_ic_settings_gear);
+        brightness.setMax(100);
+        brightness.setProgress(72);
+
+        VoyahOemSliderView volume = new VoyahOemSliderView(this);
+        volume.setLabel("Громкость");
+        volume.setIcon(R.drawable.voyah_ic_steering_wheel);
+        volume.setMax(100);
+        volume.setProgress(45);
+
+        VoyahOemSegmentBar driveMode = new VoyahOemSegmentBar(this);
+        driveMode.setOptions(Arrays.asList(
+                new VoyahOemSegmentBar.Option("Эко", R.drawable.voyah_ic_drive_eco, 19f),
+                new VoyahOemSegmentBar.Option("Комфорт", R.drawable.voyah_ic_drive_comfort, 19f),
+                new VoyahOemSegmentBar.Option("Спорт", R.drawable.voyah_ic_drive_sport, 19f),
+                new VoyahOemSegmentBar.Option("Снег", R.drawable.voyah_ic_drive_snow, 19f)
+        ));
+        driveMode.setSelectedIndex(1);
+
+        matrix.addMatrixItem(wifi, new VoyahMatrixLayout.MatrixItem("wifi", 0, 0, 1, 1));
+        matrix.addMatrixItem(usb, new VoyahMatrixLayout.MatrixItem("usb", 1, 0, 1, 1));
+        matrix.addMatrixItem(settings, new VoyahMatrixLayout.MatrixItem("settings", 2, 0, 1, 1));
+        matrix.addMatrixItem(booking, new VoyahMatrixLayout.MatrixItem("booking", 3, 0, 1, 1));
+        matrix.addMatrixItem(wheel, new VoyahMatrixLayout.MatrixItem("wheel", 4, 0, 1, 1));
+
+        matrix.addMatrixItem(eco, new VoyahMatrixLayout.MatrixItem("eco", 0, 1, 1, 1));
+        matrix.addMatrixItem(comfort, new VoyahMatrixLayout.MatrixItem("comfort", 1, 1, 1, 1));
+        matrix.addMatrixItem(sport, new VoyahMatrixLayout.MatrixItem("sport", 2, 1, 1, 1));
+        matrix.addMatrixItem(snow, new VoyahMatrixLayout.MatrixItem("snow", 3, 1, 1, 1));
+        matrix.addMatrixItem(custom, new VoyahMatrixLayout.MatrixItem("custom", 4, 1, 1, 1));
+
+        matrix.addMatrixItem(brightness, new VoyahMatrixLayout.MatrixItem("brightness", 0, 2, 2, 1));
+        matrix.addMatrixItem(volume, new VoyahMatrixLayout.MatrixItem("volume", 2, 2, 3, 1));
+
+        matrix.addMatrixItem(driveMode, new VoyahMatrixLayout.MatrixItem("driveMode", 0, 3, 5, 1));
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+        );
+        stage.addView(matrix, lp);
+    }
+
+    // =========================================================================
+    // 02: OEM Tiles (all states)
+    // =========================================================================
+    private void buildOemTiles(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        LinearLayout root = makeVerticalPage("VoyahOemTileView — States");
+
+        LinearLayout row1 = makeRow();
+        row1.addView(labeledBox("Inactive", makeTile("Настройки", null, R.drawable.voyah_ic_settings_gear, false), 248, 120));
+        row1.addView(labeledBox("Active", makeTile("Wi-Fi", null, R.drawable.voyah_ic_adb_wifi, true), 248, 120));
+        row1.addView(labeledBox("Title + Subtitle", makeTile("Зарядка", "До 80%", R.drawable.voyah_ic_booking, false), 248, 120));
+        row1.addView(labeledBox("Active + Subtitle", makeTile("USB ADB", "aaeb4f94", R.drawable.voyah_ic_adb_usb, true), 248, 120));
+        root.addView(row1);
+
+        LinearLayout row2 = makeRow();
+        VoyahOemTileView rem = makeTile("Подогрев", null, R.drawable.voyah_ic_steering_wheel, true);
+        rem.setEditBadges(true, false);
+        row2.addView(labeledBox("Edit: Remove", rem, 248, 120));
+
+        VoyahOemTileView add = makeTile("Эко режим", null, R.drawable.voyah_ic_drive_eco, false);
+        add.setEditBadges(false, true);
+        row2.addView(labeledBox("Edit: Add", add, 248, 120));
+
+        VoyahOemTileView pal = makeTile("Спорт", "Режим езды", R.drawable.voyah_ic_drive_sport, true);
+        pal.setPaletteMode(true);
+        pal.setEditBadges(false, true);
+        row2.addView(labeledBox("Palette Mode (always inactive bg)", pal, 248, 120));
+        root.addView(row2);
+
+        stage.addView(root);
+    }
+
+    // =========================================================================
+    // 03: OEM Sliders
+    // =========================================================================
+    private void buildOemSliders(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        LinearLayout root = makeVerticalPage("VoyahOemSliderView — Progress & Edit Mode");
+
+        LinearLayout row1 = makeRow();
+        row1.addView(labeledSlider("0%", "Яркость экрана", R.drawable.voyah_ic_settings_gear, 0, false));
+        row1.addView(labeledSlider("35%", "Яркость экрана", R.drawable.voyah_ic_settings_gear, 35, false));
+        root.addView(row1);
+
+        LinearLayout row2 = makeRow();
+        row2.addView(labeledSlider("70%", "Громкость медиа", R.drawable.voyah_ic_steering_wheel, 70, false));
+        row2.addView(labeledSlider("100%", "Подсветка салона", R.drawable.voyah_ic_drive_individual, 100, false));
+        root.addView(row2);
+
+        root.addView(labeledSlider("Edit Mode (touch shield + badge)", "Яркость экрана", R.drawable.voyah_ic_settings_gear, 55, true));
+
+        stage.addView(root);
+    }
+
+    private View labeledSlider(String caption, String label, int icon, int progress, boolean editMode) {
+        VoyahOemSliderView slider = new VoyahOemSliderView(this);
+        slider.setLabel(label);
+        slider.setIcon(icon);
+        slider.setMax(100);
+        slider.setProgress(progress);
+        slider.setEditMode(editMode);
+        return labeledBox(caption, slider, 760, 120);
+    }
+
+    // =========================================================================
+    // 04: OEM Segment Bars
+    // =========================================================================
+    private void buildOemSegments(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        LinearLayout root = makeVerticalPage("VoyahOemSegmentBar — Variants");
+
+        VoyahOemSegmentBar textOnly = new VoyahOemSegmentBar(this);
+        textOnly.setOptions(Arrays.asList(
+                new VoyahOemSegmentBar.Option("EV"),
+                new VoyahOemSegmentBar.Option("Сохранение"),
+                new VoyahOemSegmentBar.Option("Зарядка")
+        ));
+        textOnly.setSelectedIndex(0);
+        root.addView(labeledBox("Text-only (EV Mode, 26sp Regular)", textOnly, 920, 120));
+
+        VoyahOemSegmentBar withIcons = new VoyahOemSegmentBar(this);
+        withIcons.setOptions(Arrays.asList(
+                new VoyahOemSegmentBar.Option("Эко", R.drawable.voyah_ic_drive_eco, 19f),
+                new VoyahOemSegmentBar.Option("Комфорт", R.drawable.voyah_ic_drive_comfort, 19f),
+                new VoyahOemSegmentBar.Option("Спорт", R.drawable.voyah_ic_drive_sport, 19f),
+                new VoyahOemSegmentBar.Option("Снег", R.drawable.voyah_ic_drive_snow, 19f),
+                new VoyahOemSegmentBar.Option("Индивид.", R.drawable.voyah_ic_drive_individual, 19f)
+        ));
+        withIcons.setSelectedIndex(2);
+        root.addView(labeledBox("With Icons (Drive Modes, 19sp)", withIcons, 1180, 120));
+
+        VoyahOemSegmentBar twoOption = new VoyahOemSegmentBar(this);
+        twoOption.setOptions(Arrays.asList(
+                new VoyahOemSegmentBar.Option("Авто"),
+                new VoyahOemSegmentBar.Option("Вручную")
+        ));
+        twoOption.setSelectedIndex(1);
+        root.addView(labeledBox("2-option Selector", twoOption, 560, 120));
+
+        stage.addView(root);
+    }
+
+    // =========================================================================
+    // 05: OEM Palette Drawer
+    // =========================================================================
+    private void buildOemPalette(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        VoyahOemPaletteView palette = new VoyahOemPaletteView(this);
+        palette.setHeader("Скрытые виджеты", "Нажмите + чтобы добавить на шторку");
+
+        String[] names = {"Wi-Fi", "USB ADB", "Зарядка", "Эко режим", "Спорт режим"};
+        String[] subs = {"Home_5G", "Отладка", "По расписанию", null, null};
+        int[] icons = {
+                R.drawable.voyah_ic_adb_wifi,
+                R.drawable.voyah_ic_adb_usb,
+                R.drawable.voyah_ic_booking,
+                R.drawable.voyah_ic_drive_eco,
+                R.drawable.voyah_ic_drive_sport
+        };
+
+        for (int i = 0; i < names.length; i++) {
+            VoyahOemTileView tile = makeTile(names[i], subs[i], icons[i], i % 2 == 0);
+            tile.setPaletteMode(true);
+            tile.setEditBadges(false, true);
+            LinearLayout.LayoutParams itemLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(96));
+            itemLp.bottomMargin = dp(12);
+            palette.addItemView(tile, itemLp);
+        }
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                dp(460), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
+        lp.setMargins(dp(24), dp(24), dp(24), dp(24));
+        stage.addView(palette, lp);
+
+        TextView hint = new TextView(this);
+        hint.setText("VoyahOemPaletteView\n460dp drawer · #F223272A · 26dp radius · zero stroke");
+        hint.setTextColor(getColor(R.color.voyah_oem_text_secondary));
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        hint.setTypeface(VoyahOemTokens.regularTypeface());
+        FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
+        hlp.leftMargin = dp(64);
+        stage.addView(hint, hlp);
+    }
+
+    // =========================================================================
+    // 06: OEM Picker Dialog
+    // =========================================================================
+    private void buildOemPickerDialog(FrameLayout stage) {
+        buildOemOverview(stage);
+
+        VoyahOemPickerDialog dialog = new VoyahOemPickerDialog(this);
+        dialog.setTitle("Режим вождения")
+                .setOptions(Arrays.asList(
+                        new VoyahOemPickerDialog.Option("eco", "Эко", "Максимальный запас хода", R.drawable.voyah_ic_drive_eco, false),
+                        new VoyahOemPickerDialog.Option("comfort", "Комфорт", "Баланс плавности и динамики", R.drawable.voyah_ic_drive_comfort, true),
+                        new VoyahOemPickerDialog.Option("sport", "Спорт", "Максимальная отдача привода", R.drawable.voyah_ic_drive_sport, false),
+                        new VoyahOemPickerDialog.Option("snow", "Снег", "Плавный старт на скользком покрытии", R.drawable.voyah_ic_drive_snow, false),
+                        new VoyahOemPickerDialog.Option("custom", "Индивидуальный", "Пользовательские настройки", R.drawable.voyah_ic_drive_individual, false)
+                ), (index, option) -> {})
+                .setLeftButton("Отмена", v -> {})
+                .setRightButton("Готово", v -> {})
+                .show(stage);
+    }
+
+    // =========================================================================
+    // 07: OEM Confirm Dialog
+    // =========================================================================
+    private void buildOemConfirmDialog(FrameLayout stage) {
+        buildOemOverview(stage);
+
+        VoyahOemConfirmDialog dialog = new VoyahOemConfirmDialog(this);
+        dialog.setTitle("Сбросить раскладку шторки?")
+                .setMessage("Все плитки и виджеты вернутся в исходное положение 5×4 по умолчанию.")
+                .setSwitch("Больше не спрашивать", true)
+                .setCancelButton("Отмена", () -> {})
+                .setConfirmButton("Сбросить", checked -> {})
+                .show(stage);
+    }
+
+    // =========================================================================
+    // 08: OLED Companion Components
+    // =========================================================================
+    private void buildOledComponents(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oled_bg_canvas));
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = makeVerticalPage("VoyahOled* — True Black Companion UI");
+
+        // Toggle rows card
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.voyah_oled_card);
+        card.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        VoyahOledToggleRow r1 = new VoyahOledToggleRow(this);
+        r1.setTitle("Автозапуск моста при загрузке");
+        r1.setSubtitle("Включено для production-конфигурации");
+        r1.setCheckedSilently(true);
+        card.addView(r1);
+
+        VoyahOledToggleRow r2 = new VoyahOledToggleRow(this);
+        r2.setTitle("Удерживать экран активным");
+        r2.setSubtitle("Только во время зарядки");
+        r2.setCheckedSilently(false);
+        card.addView(r2);
+
+        VoyahOledToggleRow r3 = new VoyahOledToggleRow(this);
+        r3.setTitle("Компактный режим без подзаголовка");
+        r3.setCheckedSilently(true);
+        card.addView(r3);
+
+        VoyahOledToggleRow r4 = new VoyahOledToggleRow(this);
+        r4.setTitle("Отключённая опция");
+        r4.setSubtitle("Недоступно в текущем режиме");
+        r4.setCheckedSilently(false);
+        r4.setEnabled(false);
+        card.addView(r4);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(980), ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = dp(24);
+        root.addView(card, cardLp);
+
+        // Buttons & pills row
+        LinearLayout btnRow = makeRow();
+        btnRow.addView(makeOledButton("Primary", R.drawable.voyah_oled_btn_primary));
+        btnRow.addView(makeOledButton("Secondary", R.drawable.voyah_oled_btn_secondary));
+        btnRow.addView(makeOledButton("Danger", R.drawable.voyah_oled_btn_danger));
+
+        TextView pill = new TextView(this);
+        pill.setText("Online · 192.168.5.151");
+        pill.setTextColor(getColor(R.color.voyah_oled_status_success));
+        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        pill.setPadding(dp(20), dp(12), dp(20), dp(12));
+        pill.setBackgroundResource(R.drawable.voyah_oled_status_pill);
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pillLp.leftMargin = dp(16);
+        btnRow.addView(pill, pillLp);
+        root.addView(btnRow);
+
+        // Seekbar
+        SeekBar seek = new SeekBar(this);
+        seek.setMax(100);
+        seek.setProgress(65);
+        seek.setProgressDrawable(getDrawable(R.drawable.voyah_oled_seekbar_progress));
+        seek.setThumb(getDrawable(R.drawable.voyah_oled_seekbar_thumb));
+        LinearLayout.LayoutParams skLp = new LinearLayout.LayoutParams(dp(640), ViewGroup.LayoutParams.WRAP_CONTENT);
+        skLp.topMargin = dp(12);
+        root.addView(seek, skLp);
+
+        scroll.addView(root);
+        stage.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private Button makeOledButton(String text, int bgRes) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.WHITE);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        b.setBackgroundResource(bgRes);
+        b.setPadding(dp(28), dp(14), dp(28), dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(16);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    private VoyahOemTileView makeTile(String title, String subtitle, int iconRes, boolean active) {
+        VoyahOemTileView tile = new VoyahOemTileView(this);
+        tile.setTitleAndSubtitle(title, subtitle);
+        tile.setIcon(iconRes);
+        tile.setActive(active);
+        return tile;
+    }
+
+    private LinearLayout makeVerticalPage(String title) {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(48), dp(36), dp(48), dp(36));
+
+        TextView header = new TextView(this);
+        header.setText(title);
+        header.setTextColor(Color.WHITE);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+        header.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(24);
+        root.addView(header, hlp);
+        return root;
+    }
+
+    private LinearLayout makeRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setBaselineAligned(false);
+        row.setGravity(Gravity.TOP);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(24);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    private View labeledBox(String caption, View child, int widthDp, int heightDp) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        TextView label = new TextView(this);
+        label.setText(caption);
+        label.setTextColor(getColor(R.color.voyah_oem_text_secondary));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.bottomMargin = dp(8);
+        box.addView(label, llp);
+
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(widthDp), dp(heightDp));
+        box.addView(child, clp);
+
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.rightMargin = dp(24);
+        blp.bottomMargin = dp(20);
+        box.setLayoutParams(blp);
+        return box;
+    }
+
+    private int dp(float v) {
+        return VoyahOemTokens.dp2px(this, v);
+    }
+}
