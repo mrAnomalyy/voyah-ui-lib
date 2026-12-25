@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/voyah_tile_root"
+    android:layout_width="248dp"
+    android:layout_height="120dp"
+    android:background="@drawable/voyah_oem_tile_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/voyah_tile_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="30dp"
+        android:scaleType="centerInside" />
+
+    <TextView
+        android:id="@+id/voyah_tile_title"
+        style="@style/VoyahOemTileTextStyle" />
+
+    <TextView
+        android:id="@+id/voyah_badge_remove"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="6dp"
+        android:background="@drawable/voyah_oem_badge_remove"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:text="—"
+        android:textColor="@color/voyah_oem_text_primary"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/voyah_badge_add"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="6dp"
+        android:background="@drawable/voyah_oem_badge_add"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:text="+"
+        android:textColor="@color/voyah_oem_text_primary"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
+</FrameLayout>

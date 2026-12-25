@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Authentic OEM VOYAH tile text style (26sp Regular, sans-serif) -->
+    <style name="VoyahOemTileTextStyle">
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:gravity">left</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:layout_width">150dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">80dp</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/voyah_oem_text_primary</item>
+    </style>
+
+    <!-- OEM Overlay Theme -->
+    <style name="Theme.Voyah.OemOverlay" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/voyah_oem_tile_active</item>
+        <item name="android:colorPrimaryDark">#FF0066CC</item>
+        <item name="android:colorAccent">@color/voyah_oem_tile_active</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <!-- True OLED Companion App Themes -->
+    <style name="Theme.Voyah.Oled" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/voyah_oled_bg_canvas</item>
+        <item name="android:statusBarColor">@color/voyah_oled_bg_canvas</item>
+        <item name="android:navigationBarColor">@color/voyah_oled_bg_canvas</item>
+        <item name="android:colorAccent">@color/voyah_oled_accent_blue</item>
+    </style>
+
+    <style name="Theme.Voyah.Oled.TimePickerDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@color/voyah_oled_bg_surface</item>
+        <item name="android:colorBackground">@color/voyah_oled_bg_surface</item>
+        <item name="android:colorAccent">@color/voyah_oled_accent_blue</item>
+        <item name="android:textColorPrimary">@color/voyah_oled_text_primary</item>
+    </style>
+</resources>

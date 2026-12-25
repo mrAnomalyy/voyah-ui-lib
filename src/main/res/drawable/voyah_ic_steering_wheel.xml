@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- ADAS Assist Wave Arcs -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M6.3,4.2 A8.2,8.2 0 0,1 17.7,4.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M8.5,6.2 A5.2,5.2 0 0,1 15.5,6.2" />
+    <!-- Steering Wheel Outer Rim -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="1.8"
+        android:pathData="M12,8 A6.5,6.5 0 1,0 12,21 A6.5,6.5 0 1,0 12,8 Z" />
+    <!-- Steering Wheel Spokes -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M6.2,13.5 L10.4,14.2 M17.8,13.5 L13.6,14.2 M12,16.1 L12,20.5" />
+    <!-- Steering Wheel Center Hub -->
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M12,12.7 A1.8,1.8 0 1,0 12,16.3 A1.8,1.8 0 1,0 12,12.7 Z" />
+</vector>
