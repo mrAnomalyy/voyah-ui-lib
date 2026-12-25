@@ -1,4 +1,4 @@
-package dev.anomalyy.voyahuilib.oem;
+package dev.anomalyy.voyahlibui.oem;
 
 import android.content.Context;
 import android.text.TextUtils;
@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
-import dev.anomalyy.voyahuilib.R;
+import dev.anomalyy.voyahlibui.R;
 
 import java.util.ArrayList;
 import java.util.List;

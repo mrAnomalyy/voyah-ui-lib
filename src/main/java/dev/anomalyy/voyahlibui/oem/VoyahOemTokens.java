@@ -1,4 +1,4 @@
-package dev.anomalyy.voyahuilib.oem;
+package dev.anomalyy.voyahlibui.oem;
 
 import android.content.Context;
 import android.graphics.Typeface;

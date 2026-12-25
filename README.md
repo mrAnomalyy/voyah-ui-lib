@@ -1,6 +1,6 @@
 # voyah-ui-lib
 
-Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahuilib`) for **VOYAH Free H53** (`minSdkVersion 28`, `targetSdkVersion 30`).  
+Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VOYAH Free H53** (`minSdkVersion 28`, `targetSdkVersion 30`).  
 Библиотека UI-компонентов на чистом Android SDK без зависимостей (без AndroidX, Material Components, Kotlin и Gradle) для **VOYAH Free H53**.
 
 ---
@@ -40,7 +40,7 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahuilib`) for **VO
 ```
 
 Выходные артефакты / Artifacts:
-- `build/voyah-ui-lib.jar` — скомпилированные классы `dev.anomalyy.voyahuilib`
+- `build/voyah-ui-lib.jar` — скомпилированные классы `dev.anomalyy.voyahlibui`
 - `build/voyah-ui-lib.aar` — Android Archive (манифест, `classes.jar`, `res/`, `R.txt`)
 
 ---

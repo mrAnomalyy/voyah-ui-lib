@@ -1,4 +1,4 @@
-package dev.anomalyy.voyahuilib.oem;
+package dev.anomalyy.voyahlibui.oem;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -15,7 +15,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import dev.anomalyy.voyahuilib.R;
+import dev.anomalyy.voyahlibui.R;
 
 /**
  * OEM control-panel tile widget supporting active/inactive states, 1-line or 2-line

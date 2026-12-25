@@ -1,6 +1,6 @@
 # Дизайн-гайдлайн OEM VOYAH (`voyah-ui-lib`)
 
-> Авторитетная визуальная спецификация OEM-шторки и OLED-компонентов для библиотеки `dev.anomalyy.voyahuilib` (**VOYAH Free H53**).  
+> Авторитетная визуальная спецификация OEM-шторки и OLED-компонентов для библиотеки `dev.anomalyy.voyahlibui` (**VOYAH Free H53**).  
 > Значения извлечены из нативного VOYAH Free `LY_Launcher.apk` (`com.voyah.os.carsystemui`) и `/system/etc/fonts.xml`. Все изменения OEM UI обязаны строго соответствовать этому документу.
 
 ---

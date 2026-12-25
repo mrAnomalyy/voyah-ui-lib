@@ -1,4 +1,4 @@
-package dev.anomalyy.voyahuilib.oled;
+package dev.anomalyy.voyahlibui.oled;
 
 import android.content.Context;
 import android.util.AttributeSet;
@@ -9,7 +9,7 @@ import android.widget.FrameLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import dev.anomalyy.voyahuilib.R;
+import dev.anomalyy.voyahlibui.R;
 
 /**
  * True-black OLED companion settings row with title, optional subtitle, and Switch.

@@ -1,4 +1,4 @@
-package dev.anomalyy.voyahuilib.oem;
+package dev.anomalyy.voyahlibui.oem;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,7 +10,7 @@ import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import dev.anomalyy.voyahuilib.R;
+import dev.anomalyy.voyahlibui.R;
 
 /**
  * Builder-style OEM confirmation overlay dialog (VoyahAlertDialog style: #FF23272A card,
