@@ -25,12 +25,21 @@ import java.util.List;
 import dev.anomalyy.voyahlibui.R;
 import dev.anomalyy.voyahlibui.oem.VoyahMatrixLayout;
 import dev.anomalyy.voyahlibui.oem.VoyahOemConfirmDialog;
+import dev.anomalyy.voyahlibui.oem.VoyahOemFeatureCard;
+import dev.anomalyy.voyahlibui.oem.VoyahOemMetricSummaryView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemNavRail;
 import dev.anomalyy.voyahlibui.oem.VoyahOemPaletteView;
 import dev.anomalyy.voyahlibui.oem.VoyahOemPickerDialog;
 import dev.anomalyy.voyahlibui.oem.VoyahOemSegmentBar;
+import dev.anomalyy.voyahlibui.oem.VoyahOemSettingsRow;
 import dev.anomalyy.voyahlibui.oem.VoyahOemSliderView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemStackedBarView;
+import dev.anomalyy.voyahlibui.oem.VoyahOemStatusBanner;
+import dev.anomalyy.voyahlibui.oem.VoyahOemSwitchRow;
+import dev.anomalyy.voyahlibui.oem.VoyahOemTabBar;
 import dev.anomalyy.voyahlibui.oem.VoyahOemTileView;
 import dev.anomalyy.voyahlibui.oem.VoyahOemTokens;
+import dev.anomalyy.voyahlibui.oem.VoyahOemTrackSlider;
 import dev.anomalyy.voyahlibui.oled.VoyahOledToggleRow;
 
 /**
@@ -50,7 +59,10 @@ public class StorybookActivity extends Activity {
             "05_oem_palette",
             "06_oem_picker_dialog",
             "07_oem_confirm_dialog",
-            "08_oled_components"
+            "08_oled_components",
+            "09_oem_nav_and_tabs",
+            "10_oem_rows_and_cards",
+            "11_oem_analytics_and_status"
     };
 
     private FrameLayout rootHost;
@@ -147,6 +159,12 @@ public class StorybookActivity extends Activity {
             buildOemConfirmDialog(stage);
         } else if ("08_oled_components".equals(storyId)) {
             buildOledComponents(stage);
+        } else if ("09_oem_nav_and_tabs".equals(storyId)) {
+            buildOemNavAndTabs(stage);
+        } else if ("10_oem_rows_and_cards".equals(storyId)) {
+            buildOemRowsAndCards(stage);
+        } else if ("11_oem_analytics_and_status".equals(storyId)) {
+            buildOemAnalyticsAndStatus(stage);
         } else {
             buildOemOverview(stage);
         }
@@ -552,6 +570,319 @@ public class StorybookActivity extends Activity {
         lp.rightMargin = dp(16);
         b.setLayoutParams(lp);
         return b;
+    }
+
+    // =========================================================================
+    // 09: OEM Nav Rail, Tab Bar, Pill Segment & Track Sliders
+    // =========================================================================
+    private void buildOemNavAndTabs(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setPadding(dp(24), dp(24), dp(36), dp(24));
+
+        VoyahOemNavRail navRail = new VoyahOemNavRail(this);
+        GradientDrawable railBg = new GradientDrawable();
+        railBg.setColor(0xFF191D22);
+        railBg.setCornerRadius(dp(20));
+        navRail.setBackground(railBg);
+        navRail.setPadding(0, dp(16), 0, dp(16));
+        navRail.setItems(Arrays.asList(
+                new VoyahOemNavRail.NavItem(1, R.drawable.voyah_ic_drive_comfort, "Вождение"),
+                new VoyahOemNavRail.NavItem(2, R.drawable.voyah_ic_booking, "Энергия"),
+                new VoyahOemNavRail.NavItem(3, R.drawable.voyah_ic_settings_gear, "Звук"),
+                new VoyahOemNavRail.NavItem(4, R.drawable.voyah_ic_adb_wifi, "Дисплей"),
+                new VoyahOemNavRail.NavItem(5, R.drawable.voyah_ic_steering_wheel, "Система")
+        ));
+        navRail.setSelectedIndex(0);
+        LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(
+                dp(140), ViewGroup.LayoutParams.MATCH_PARENT);
+        railLp.rightMargin = dp(28);
+        root.addView(navRail, railLp);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        VoyahOemTabBar tabBar = new VoyahOemTabBar(this);
+        tabBar.setTabs(Arrays.<CharSequence>asList(
+                "Режимы езды",
+                "Ассистенты",
+                "Подвеска",
+                "Рекуперация"
+        ));
+        tabBar.setSelectedIndex(0);
+        LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
+        tabLp.bottomMargin = dp(28);
+        content.addView(tabBar, tabLp);
+
+        TextView segLabel = new TextView(this);
+        segLabel.setText("VoyahOemSegmentBar — STYLE_PILL (с шевроном на «Собств.»)");
+        segLabel.setTextColor(getColor(R.color.voyah_oem_text_secondary));
+        segLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        LinearLayout.LayoutParams segLabelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        segLabelLp.bottomMargin = dp(10);
+        content.addView(segLabel, segLabelLp);
+
+        VoyahOemSegmentBar pillSeg = new VoyahOemSegmentBar(this);
+        pillSeg.setStyle(VoyahOemSegmentBar.STYLE_PILL);
+        pillSeg.setOptions(Arrays.asList(
+                new VoyahOemSegmentBar.Option("Эко"),
+                new VoyahOemSegmentBar.Option("Комфорт"),
+                new VoyahOemSegmentBar.Option("Спорт"),
+                new VoyahOemSegmentBar.Option("Собств.", 0, 22f, true)
+        ));
+        pillSeg.setSelectedIndex(3);
+        LinearLayout.LayoutParams segLp = new LinearLayout.LayoutParams(
+                dp(880), dp(72));
+        segLp.bottomMargin = dp(32);
+        content.addView(pillSeg, segLp);
+
+        // Track slider card
+        LinearLayout sliderCard = new LinearLayout(this);
+        sliderCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(VoyahOemTokens.COLOR_TILE_BG);
+        cardBg.setCornerRadius(dp(20));
+        sliderCard.setBackground(cardBg);
+        sliderCard.setPadding(dp(28), dp(24), dp(28), dp(24));
+
+        VoyahOemTrackSlider chargeLimit = new VoyahOemTrackSlider(this);
+        chargeLimit.setTitle("Лимит заряда батареи");
+        chargeLimit.setValueText("80%");
+        chargeLimit.setMinMaxLabels("60%", "100%");
+        chargeLimit.setRange(60, 100);
+        chargeLimit.setProgressSilently(80);
+        LinearLayout.LayoutParams s1Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        s1Lp.bottomMargin = dp(28);
+        sliderCard.addView(chargeLimit, s1Lp);
+
+        VoyahOemTrackSlider displayBrightness = new VoyahOemTrackSlider(this);
+        displayBrightness.setTitle("Яркость дисплея");
+        displayBrightness.setValueText("72%");
+        displayBrightness.setMinMaxIcons(R.drawable.voyah_ic_sun_dim_oem, R.drawable.voyah_ic_sun_bright_oem);
+        displayBrightness.setRange(0, 100);
+        displayBrightness.setProgressSilently(72);
+        sliderCard.addView(displayBrightness, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        content.addView(sliderCard, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(content, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        stage.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    // =========================================================================
+    // 10: OEM Switch Rows, Settings Rows, Feature Cards & Pill Buttons
+    // =========================================================================
+    private void buildOemRowsAndCards(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = makeVerticalPage("VoyahOem* — Rows, Feature Cards & Pill Buttons");
+
+        // Switch rows & Settings rows container
+        LinearLayout rowsCard = new LinearLayout(this);
+        rowsCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(VoyahOemTokens.COLOR_TILE_BG);
+        cardBg.setCornerRadius(dp(20));
+        rowsCard.setBackground(cardBg);
+
+        VoyahOemSwitchRow swStart = new VoyahOemSwitchRow(this);
+        swStart.setSwitchGravity(VoyahOemSwitchRow.SWITCH_START);
+        swStart.setTitle("Автозапуск Voyah Audio Center");
+        swStart.setSubtitle("Переключатель слева (SWITCH_START)");
+        swStart.setCheckedSilently(true);
+        rowsCard.addView(swStart);
+
+        VoyahOemSwitchRow swEnd = new VoyahOemSwitchRow(this);
+        swEnd.setSwitchGravity(VoyahOemSwitchRow.SWITCH_END);
+        swEnd.setTitle("Удержание полосы (LKA)");
+        swEnd.setSubtitle("Переключатель справа (SWITCH_END)");
+        swEnd.setCheckedSilently(false);
+        rowsCard.addView(swEnd);
+
+        VoyahOemSwitchRow swDisabled = new VoyahOemSwitchRow(this);
+        swDisabled.setSwitchGravity(VoyahOemSwitchRow.SWITCH_END);
+        swDisabled.setTitle("Ограничение мощности в городе");
+        swDisabled.setSubtitle("Недоступно в режиме «Спорт»");
+        swDisabled.setCheckedSilently(false);
+        swDisabled.setEnabled(false);
+        rowsCard.addView(swDisabled);
+
+        VoyahOemSettingsRow setChevron = new VoyahOemSettingsRow(this);
+        setChevron.setTitle("Расписание зарядки и предпрогрева");
+        setChevron.setDescription("Ежедневно к 08:00 · лимит 80%");
+        setChevron.setShowChevron(true);
+        setChevron.setShowDivider(true);
+        rowsCard.addView(setChevron);
+
+        VoyahOemSettingsRow setInfoOnly = new VoyahOemSettingsRow(this);
+        setInfoOnly.setTitle("Версия прошивки мультимедиа");
+        setInfoOnly.setDescription("Voyah Free H53 · Build 4.2.1 (информационная строка без шеврона)");
+        setInfoOnly.setShowChevron(false);
+        setInfoOnly.setShowDivider(false);
+        rowsCard.addView(setInfoOnly);
+
+        LinearLayout.LayoutParams rowsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowsLp.bottomMargin = dp(24);
+        root.addView(rowsCard, rowsLp);
+
+        // 3-column Feature Cards row
+        LinearLayout cardsRow = new LinearLayout(this);
+        cardsRow.setOrientation(LinearLayout.HORIZONTAL);
+        cardsRow.setBaselineAligned(false);
+
+        VoyahOemFeatureCard fcActive = new VoyahOemFeatureCard(this);
+        fcActive.setTitle("Адаптивный круиз");
+        fcActive.setIllustration(R.drawable.voyah_ic_drive_comfort);
+        fcActive.setCheckedSilently(true);
+        fcActive.setShowSettings(true);
+        fcActive.setShowInfo(true);
+        LinearLayout.LayoutParams fc1Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        fc1Lp.rightMargin = dp(18);
+        cardsRow.addView(fcActive, fc1Lp);
+
+        VoyahOemFeatureCard fcInactive = new VoyahOemFeatureCard(this);
+        fcInactive.setTitle("Контроль слепых зон");
+        fcInactive.setBadgeIcon(R.drawable.voyah_ic_drive_eco);
+        fcInactive.setIllustration(R.drawable.voyah_ic_steering_wheel);
+        fcInactive.setCheckedSilently(false);
+        fcInactive.setShowSettings(false);
+        fcInactive.setShowInfo(true);
+        LinearLayout.LayoutParams fc2Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        fc2Lp.rightMargin = dp(18);
+        cardsRow.addView(fcInactive, fc2Lp);
+
+        VoyahOemFeatureCard fcDisabled = new VoyahOemFeatureCard(this);
+        fcDisabled.setTitle("Автопарковка");
+        fcDisabled.setIllustration(R.drawable.voyah_ic_booking);
+        fcDisabled.setCheckedSilently(false);
+        fcDisabled.setShowSettings(true);
+        fcDisabled.setShowInfo(true);
+        fcDisabled.setEnabled(false);
+        LinearLayout.LayoutParams fc3Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        cardsRow.addView(fcDisabled, fc3Lp);
+
+        LinearLayout.LayoutParams cardsRowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardsRowLp.bottomMargin = dp(24);
+        root.addView(cardsRow, cardsRowLp);
+
+        // Pill buttons row: enabled vs disabled
+        LinearLayout btnRow = makeRow();
+        btnRow.addView(makeOemPillButton("Сохранить", R.drawable.voyah_oem_pill_btn_primary, true));
+        btnRow.addView(makeOemPillButton("Сохранить (off)", R.drawable.voyah_oem_pill_btn_primary, false));
+        btnRow.addView(makeOemPillButton("Отмена", R.drawable.voyah_oem_pill_btn_secondary, true));
+        btnRow.addView(makeOemPillButton("Отмена (off)", R.drawable.voyah_oem_pill_btn_secondary, false));
+        root.addView(btnRow);
+
+        scroll.addView(root);
+        stage.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private Button makeOemPillButton(String text, int bgRes, boolean enabled) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(enabled ? Color.WHITE : 0x66FFFFFF);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        b.setTypeface(VoyahOemTokens.regularTypeface());
+        b.setBackgroundResource(bgRes);
+        b.setPadding(dp(36), dp(12), dp(36), dp(12));
+        b.setEnabled(enabled);
+        b.setAlpha(enabled ? 1f : 0.55f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(58));
+        lp.rightMargin = dp(16);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    // =========================================================================
+    // 11: OEM Analytics (Metric Summary, Stacked Bar) & Status Banners
+    // =========================================================================
+    private void buildOemAnalyticsAndStatus(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = makeVerticalPage("VoyahOem* — Analytics & Status Banners");
+
+        VoyahOemMetricSummaryView metrics = new VoyahOemMetricSummaryView(this);
+        metrics.setMetrics(Arrays.asList(
+                new VoyahOemMetricSummaryView.Metric("37.7 км", "Пробег"),
+                new VoyahOemMetricSummaryView.Metric("1.3 ч", "Время в пути"),
+                new VoyahOemMetricSummaryView.Metric("36.5 кВт.ч/100км", "Средний расход")
+        ));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mLp.bottomMargin = dp(24);
+        root.addView(metrics, mLp);
+
+        LinearLayout barCard = new LinearLayout(this);
+        barCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(VoyahOemTokens.COLOR_TILE_BG);
+        cardBg.setCornerRadius(dp(20));
+        barCard.setBackground(cardBg);
+        barCard.setPadding(dp(28), dp(24), dp(28), dp(24));
+
+        TextView barTitle = new TextView(this);
+        barTitle.setText("Распределение расхода энергии");
+        barTitle.setTextColor(VoyahOemTokens.COLOR_TEXT_PRIMARY);
+        barTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        barTitle.setTypeface(VoyahOemTokens.regularTypeface());
+        LinearLayout.LayoutParams btLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        btLp.bottomMargin = dp(18);
+        barCard.addView(barTitle, btLp);
+
+        VoyahOemStackedBarView stackedBar = new VoyahOemStackedBarView(this);
+        stackedBar.setBarHeightDp(18f);
+        stackedBar.setLegendColumns(2);
+        stackedBar.setSegments(Arrays.asList(
+                new VoyahOemStackedBarView.Segment("Движение", "64%", 64f, 0xFF0088FF),
+                new VoyahOemStackedBarView.Segment("Климат-контроль", "22%", 22f, 0xFF2EC4B6),
+                new VoyahOemStackedBarView.Segment("Мультимедиа и свет", "9%", 9f, 0xFFF5A623),
+                new VoyahOemStackedBarView.Segment("Подогревы", "5%", 5f, 0xFFFF6B6B)
+        ));
+        barCard.addView(stackedBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        barLp.bottomMargin = dp(24);
+        root.addView(barCard, barLp);
+
+        VoyahOemStatusBanner inlineBanner = new VoyahOemStatusBanner(this);
+        inlineBanner.setText("Данные обновлены автоматически после завершения последней поездки.");
+        inlineBanner.setShowInfo(true);
+        inlineBanner.setCardStyle(false);
+        LinearLayout.LayoutParams b1Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        b1Lp.bottomMargin = dp(16);
+        root.addView(inlineBanner, b1Lp);
+
+        VoyahOemStatusBanner cardBanner = new VoyahOemStatusBanner(this);
+        cardBanner.setText("Подогрев тяговой батареи активен · оптимальная температура будет достигнута через 12 мин.");
+        cardBanner.setShowInfo(true);
+        cardBanner.setCardStyle(true);
+        root.addView(cardBanner, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        scroll.addView(root);
+        stage.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     // =========================================================================

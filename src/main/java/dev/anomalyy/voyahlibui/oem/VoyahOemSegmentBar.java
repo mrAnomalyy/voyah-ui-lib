@@ -1,6 +1,11 @@
 package dev.anomalyy.voyahlibui.oem;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -19,26 +24,39 @@ import java.util.List;
 /**
  * Programmatic OEM segmented RadioGroup matching the VOYAH EV mode switcher
  * (20dp container, #802C323E background, #FF0088FF active pill, 26sp sans-serif Regular).
+ * Supports {@link #STYLE_CURTAIN} (default, 20dp radius) and {@link #STYLE_PILL} (full pill).
  */
 public class VoyahOemSegmentBar extends FrameLayout {
+
+    public static final int STYLE_CURTAIN = 0;
+    public static final int STYLE_PILL = 1;
+
+    private static final int COLOR_CHEVRON_CHECKED = 0xE6FFFFFF;
+    private static final int COLOR_CHEVRON_UNCHECKED = 0x66878D9D;
 
     public static final class Option {
         public final String label;
         public final int iconRes;
         public final float textSizeSp;
+        public final boolean showChevron;
 
         public Option(String label) {
-            this(label, 0, 0f);
+            this(label, 0, 0f, false);
         }
 
         public Option(String label, int iconRes) {
-            this(label, iconRes, 0f);
+            this(label, iconRes, 0f, false);
         }
 
         public Option(String label, int iconRes, float textSizeSp) {
+            this(label, iconRes, textSizeSp, false);
+        }
+
+        public Option(String label, int iconRes, float textSizeSp, boolean showChevron) {
             this.label = (label != null) ? label : "";
             this.iconRes = iconRes;
             this.textSizeSp = textSizeSp;
+            this.showChevron = showChevron;
         }
     }
 
@@ -59,6 +77,7 @@ public class VoyahOemSegmentBar extends FrameLayout {
     private boolean interactive = true;
     private boolean updatingSelection = false;
     private int selectedIndex = -1;
+    private int style = STYLE_CURTAIN;
 
     public VoyahOemSegmentBar(Context context) {
         super(context);
@@ -142,12 +161,14 @@ public class VoyahOemSegmentBar extends FrameLayout {
                 btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
                 btn.setText(opt.label);
 
+                int padEndPx = opt.showChevron ? VoyahOemTokens.dp2px(ctx, 14f) : padHorizPx;
                 if (opt.iconRes != 0) {
-                    btn.setPadding(padHorizPx, padTopIconPx, padHorizPx, padHorizPx);
-                    btn.setCompoundDrawablesWithIntrinsicBounds(0, opt.iconRes, 0, 0);
+                    btn.setPaddingRelative(padHorizPx, padTopIconPx, padEndPx, padHorizPx);
                 } else {
-                    btn.setPadding(padHorizPx, padHorizPx, padHorizPx, padHorizPx);
+                    btn.setPaddingRelative(padHorizPx, padHorizPx, padEndPx, padHorizPx);
                 }
+                applyOptionDrawables(btn, opt);
+                applyButtonBackground(btn);
 
                 btn.setClickable(interactive);
                 btn.setLongClickable(interactive);
@@ -194,7 +215,7 @@ public class VoyahOemSegmentBar extends FrameLayout {
     public void updateOptionText(int index, String label, float textSizeSp) {
         if (index < 0 || index >= radioButtons.size()) return;
         Option prev = options.get(index);
-        Option updated = new Option(label, prev.iconRes, textSizeSp);
+        Option updated = new Option(label, prev.iconRes, textSizeSp, prev.showChevron);
         options.set(index, updated);
 
         RadioButton btn = radioButtons.get(index);
@@ -218,6 +239,100 @@ public class VoyahOemSegmentBar extends FrameLayout {
             btn.setLongClickable(interactive);
             btn.setFocusable(interactive);
         }
+    }
+
+    public void setStyle(int style) {
+        if (style != STYLE_CURTAIN && style != STYLE_PILL) {
+            return;
+        }
+        this.style = style;
+        applyStyle();
+    }
+
+    public int getStyle() {
+        return style;
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (style == STYLE_PILL && h != oldh) {
+            applyStyle();
+        }
+    }
+
+    private void applyStyle() {
+        if (radioGroup == null) return;
+        if (style == STYLE_PILL) {
+            int containerHeight = getHeight() > 0 ? getHeight() : radioGroup.getHeight();
+            float containerRadius = containerHeight > 0
+                    ? containerHeight / 2f
+                    : VoyahOemTokens.dp2px(getContext(), VoyahOemTokens.RADIUS_PILL_DP);
+            GradientDrawable containerBg = new GradientDrawable();
+            containerBg.setShape(GradientDrawable.RECTANGLE);
+            containerBg.setColor(VoyahOemTokens.COLOR_TILE_BG);
+            containerBg.setCornerRadius(containerRadius);
+            radioGroup.setBackground(containerBg);
+        } else {
+            radioGroup.setBackgroundResource(R.drawable.voyah_oem_segment_container_bg);
+        }
+
+        for (RadioButton btn : radioButtons) {
+            applyButtonBackground(btn);
+        }
+    }
+
+    private void applyButtonBackground(RadioButton btn) {
+        if (style == STYLE_PILL) {
+            int marginPx = VoyahOemTokens.dp2px(getContext(), 6f);
+            int containerHeight = getHeight() > 0 ? getHeight() : radioGroup.getHeight();
+            int btnHeight = containerHeight > marginPx * 2 ? containerHeight - marginPx * 2 : btn.getHeight();
+            float btnRadius = btnHeight > 0
+                    ? btnHeight / 2f
+                    : VoyahOemTokens.dp2px(getContext(), VoyahOemTokens.RADIUS_PILL_DP);
+
+            GradientDrawable checkedBg = new GradientDrawable();
+            checkedBg.setShape(GradientDrawable.RECTANGLE);
+            checkedBg.setColor(VoyahOemTokens.COLOR_TILE_ACTIVE);
+            checkedBg.setCornerRadius(btnRadius);
+
+            GradientDrawable uncheckedBg = new GradientDrawable();
+            uncheckedBg.setShape(GradientDrawable.RECTANGLE);
+            uncheckedBg.setColor(Color.TRANSPARENT);
+            uncheckedBg.setCornerRadius(btnRadius);
+
+            StateListDrawable selector = new StateListDrawable();
+            selector.addState(new int[]{android.R.attr.state_checked}, checkedBg);
+            selector.addState(new int[]{}, uncheckedBg);
+            btn.setBackground(selector);
+        } else {
+            btn.setBackgroundResource(R.drawable.voyah_oem_segment_item_selector);
+        }
+    }
+
+    private void applyOptionDrawables(RadioButton btn, Option opt) {
+        Context ctx = getContext();
+        Drawable topDrawable = (opt.iconRes != 0) ? ctx.getDrawable(opt.iconRes) : null;
+        Drawable endDrawable = null;
+        if (opt.showChevron) {
+            Drawable rawChevron = ctx.getDrawable(R.drawable.voyah_ic_chevron_right_oem);
+            if (rawChevron != null) {
+                endDrawable = rawChevron.mutate();
+                ColorStateList chevronTint = new ColorStateList(
+                        new int[][]{
+                                new int[]{android.R.attr.state_checked},
+                                new int[]{}
+                        },
+                        new int[]{
+                                COLOR_CHEVRON_CHECKED,
+                                COLOR_CHEVRON_UNCHECKED
+                        }
+                );
+                endDrawable.setTintList(chevronTint);
+                btn.setCompoundDrawablePadding(VoyahOemTokens.dp2px(ctx, 6f));
+            }
+        }
+        btn.setCompoundDrawablesRelativeWithIntrinsicBounds(null, topDrawable, endDrawable, null);
     }
 
     public boolean isInteractive() {

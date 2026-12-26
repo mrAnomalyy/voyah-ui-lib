@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application' version '8.2.2'
+}
+
+android {
+    namespace 'dev.anomalyy.voyahlibui.storybook'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.anomalyy.voyahlibui.storybook'
+        minSdk 28
+        targetSdk 30
+        versionCode 1
+        versionName '1.0'
+    }
+
+    androidResources {
+        additionalParameters '--extra-packages', 'dev.anomalyy.voyahlibui'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile '../../storybook/AndroidManifest.xml'
+            java.srcDirs = [
+                '../../src/main/java',
+                '../../storybook/src'
+            ]
+            res.srcDirs = [
+                '../../src/main/res'
+            ]
+        }
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                outputs.upToDateWhen { false }
+                systemProperty 'voyah.snapshot.out',
+                        System.getProperty('voyah.snapshot.out', file('../../docs/storybook').absolutePath)
+                testLogging {
+                    events 'passed', 'skipped', 'failed', 'standardOut', 'standardError'
+                    showExceptions true
+                    showCauses true
+                    showStackTraces true
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.12.2'
+}

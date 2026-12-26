@@ -3,6 +3,8 @@
 Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VOYAH Free H53** (`minSdkVersion 28`, `targetSdkVersion 30`).  
 Библиотека UI-компонентов на чистом Android SDK без зависимостей (без AndroidX, Material Components, Kotlin и Gradle) для **VOYAH Free H53**.
 
+![voyah-ui-lib Storybook Showcase](docs/storybook/hero_landing.png)
+
 ---
 
 ## Особенности / Highlights
@@ -20,10 +22,21 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 - `VoyahMatrixLayout` — discrete multi-span `5×4` matrix container (`MatrixConfig.unified5x4()`) with drag-and-drop ghost previews, reflow, and spring rollback.
 - `VoyahOemTileView` — `1×1` (`248×120dp`) interactive tile with icon, `26sp` Regular label, active/selected state, and edit-mode `+` / `—` badges.
 - `VoyahOemSliderView` — full-bleed `20dp`-radius progress slider (`SeekBar` + icon + label + edit touch shield).
-- `VoyahOemSegmentBar` — multi-segment selector bar (`#802C323E` container + `#FF0088FF` active pill).
+- `VoyahOemSegmentBar` — multi-segment selector bar (`#802C323E` container + `#FF0088FF` active pill; supports `STYLE_CURTAIN` and `STYLE_PILL` with optional trailing chevron).
 - `VoyahOemPaletteView` — edit-mode drawer (`460dp`, `#F223272A`, `26dp` radius) for hidden tiles and widgets.
 - `VoyahOemPickerDialog` — modal overlay picker (`#D9090B0E` scrim, `512dp` `#FF23272A` card, vector close/check icons, optional footer pill buttons).
 - `VoyahOemConfirmDialog` — modal confirmation dialog (`640dp` `#FF23272A` card, optional checkbox, secondary/primary `45dp` pill buttons).
+
+### OEM Full-Screen `com.voyah.car` (`VoyahOem*`)
+- `VoyahOemNavRail` — left vertical navigation rail (`140dp` typical) with soft translucent active card and `#FF0088FF` icon/label tint.
+- `VoyahOemTabBar` — top horizontal underline tab bar with animated `#FF0088FF` indicator over a subtle hairline divider.
+- `VoyahOemTrackSlider` — thin horizontal track slider with white circular thumb (zero border) and optional min/max text labels or icons.
+- `VoyahOemSwitchRow` — zero-stroke OEM switch row supporting `SWITCH_START`, `SWITCH_END`, and disabled state.
+- `VoyahOemSettingsRow` — settings/info list row with title, optional multi-line description, trailing chevron, and hairline bottom divider.
+- `VoyahOemFeatureCard` — driving assistant / feature card with switch, optional badge, info icon, center illustration, and settings gear button.
+- `VoyahOemMetricSummaryView` — nested rounded KPI summary container (`#FF14181E`, `18dp` radius) with equal-weight metric columns and optional vertical dividers.
+- `VoyahOemStackedBarView` — horizontal proportional stacked bar chart with clipped rounded outer ends and a multi-column legend.
+- `VoyahOemStatusBanner` — compact status banner with optional clickable info icon in inline or `cardStyle` mode.
 
 ### OLED Companion (`VoyahOled*`)
 - `VoyahOledToggleRow` — `76dp` true-black settings row with title, optional subtitle, ripple feedback, and custom `72×40dp` OLED switch.
@@ -55,12 +68,26 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 # Собрать APK сторибука (build/storybook/voyah-ui-storybook.apk)
 ./scripts/build_storybook.sh
 
-# Снять все 8 экранов сторибука в docs/storybook/ и сгенерировать docs/storybook/README.md
+# Снять все 11 экранов сторибука в docs/storybook/ и сгенерировать docs/storybook/README.md + hero_landing.png
 ./scripts/capture_storybook.sh -s aaeb4f94 --build
+
+# Пересобрать только лендинг-баннер hero_landing.png из текущих скриншотов (требуется ImageMagick / magick)
+./scripts/generate_landing_banner.sh
 
 # Снять референсный скриншот открытого экрана нативного приложения «Машина» в docs/reference/mashina/
 ./scripts/capture_mashina_ref.sh -s aaeb4f94 main
 ```
+
+#### Рендер без автомобиля и эмулятора (Docker / CI)
+
+```bash
+# Собрать/переиспользовать Docker-образ и сгенерировать скриншоты + hero_landing.png (Colima, Docker Desktop, OrbStack, Linux)
+./scripts/render_storybook_docker.sh
+```
+
+При push в `main`/`master` с изменениями в `src/`, `storybook/`, `scripts/generate_landing_banner.sh`, `tools/snapshot-runner/` или `Dockerfile` скриншоты и баннер автоматически пересобираются через `.github/workflows/storybook-screenshots.yml`.
+
+Полная галерея всех скриншотов: [docs/storybook/README.md](docs/storybook/README.md).
 
 Покрытые экраны сторибука:
 - `01_oem_overview` — `VoyahMatrixLayout` (`5×4`) с плитками, слайдерами и сегментным переключателем
@@ -71,6 +98,9 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 - `06_oem_picker_dialog` — `VoyahOemPickerDialog` (scrim `#D9090B0E`, карточка `#FF23272A`, векторная галочка, кнопки)
 - `07_oem_confirm_dialog` — `VoyahOemConfirmDialog` (заголовок, текст, чекбокс, pill-кнопки)
 - `08_oled_components` — `VoyahOledToggleRow`, кнопки, статус-пилюля и seekbar
+- `09_oem_nav_and_tabs` — `VoyahOemNavRail`, `VoyahOemTabBar`, `VoyahOemSegmentBar` (`STYLE_PILL` с шевроном) и `VoyahOemTrackSlider` (подписи и иконки)
+- `10_oem_rows_and_cards` — `VoyahOemSwitchRow`, `VoyahOemSettingsRow`, `VoyahOemFeatureCard` и `voyah_oem_pill_btn_primary`/`secondary` (enabled/disabled)
+- `11_oem_analytics_and_status` — `VoyahOemMetricSummaryView`, `VoyahOemStackedBarView` и `VoyahOemStatusBanner` (inline и `cardStyle`)
 
 ### `VoyahMatrixLayout` & `VoyahOemTileView`
 ```java
