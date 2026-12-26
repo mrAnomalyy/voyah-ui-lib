@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'dev.anomalyy.voyahlibui.storybook'
+    namespace 'dev.anomalyy.voyahlibui'
     compileSdk 34
 
     defaultConfig {
@@ -14,10 +14,6 @@ android {
         versionName '1.0'
     }
 
-    androidResources {
-        additionalParameters '--extra-packages', 'dev.anomalyy.voyahlibui'
-    }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -25,7 +21,7 @@ android {
 
     sourceSets {
         main {
-            manifest.srcFile '../../storybook/AndroidManifest.xml'
+            manifest.srcFile 'src/main/AndroidManifest.xml'
             java.srcDirs = [
                 '../../src/main/java',
                 '../../storybook/src'
