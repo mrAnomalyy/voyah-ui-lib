@@ -3,6 +3,9 @@
     <!-- Night OEM VOYAH Tokens -->
     <color name="voyah_oem_screen_bg">#FF000000</color>
     <color name="voyah_oem_curtain_bg">#FF191D22</color>
+    <color name="voyah_oem_nav_active">#FF33A3FF</color>
+    <color name="voyah_oem_nav_inactive">#FFA5A9AD</color>
+    <color name="voyah_oem_divider_hairline">#1AFFFFFF</color>
     <color name="voyah_oem_tile_bg">#802C323E</color>
     <color name="voyah_oem_tile_active">#FF0088FF</color>
     <color name="voyah_oem_dialog_bg">#FF23272A</color>

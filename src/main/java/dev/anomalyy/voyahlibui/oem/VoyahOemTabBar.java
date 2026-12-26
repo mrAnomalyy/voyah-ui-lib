@@ -2,6 +2,7 @@ package dev.anomalyy.voyahlibui.oem;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -20,8 +21,8 @@ import java.util.List;
 
 /**
  * Top horizontal underline tab bar matching the VOYAH OEM full-screen settings apps.
- * Active tab uses #FF0088FF text with a short rounded blue underline indicator over a
- * subtle full-width 1dp hairline divider (0x1FFFFFFF).
+ * Active tab uses #FF33A3FF sans-serif-medium text with a sharp 58dp x 2dp blue underline
+ * centered strictly under the label on top of a full-width 1dp hairline divider (0x1AFFFFFF).
  */
 public class VoyahOemTabBar extends FrameLayout {
 
@@ -29,9 +30,16 @@ public class VoyahOemTabBar extends FrameLayout {
         void onTabSelected(int index, CharSequence tab);
     }
 
-    private static final int COLOR_ACTIVE = VoyahOemTokens.COLOR_TILE_ACTIVE;
-    private static final int COLOR_INACTIVE = VoyahOemTokens.COLOR_TEXT_STATUS;
-    private static final int COLOR_DIVIDER = 0x1FFFFFFF;
+    private static final int COLOR_ACTIVE = VoyahOemTokens.COLOR_NAV_ACTIVE;
+    private static final int COLOR_INACTIVE = VoyahOemTokens.COLOR_NAV_INACTIVE;
+    private static final int COLOR_DIVIDER = VoyahOemTokens.COLOR_DIVIDER_HAIRLINE;
+    private static final float DEFAULT_TEXT_SIZE_SP = 30f;
+    private static final float DEFAULT_TAB_GAP_FIXED_DP = 76f;
+    private static final float DEFAULT_TAB_GAP_SCROLLABLE_DP = 44f;
+    private static final float START_INSET_DP = 36f;
+    private static final float SCROLLABLE_END_INSET_DP = 24f;
+    private static final float INDICATOR_WIDTH_DP = 58f;
+    private static final float INDICATOR_HEIGHT_DP = 2f;
     private static final long INDICATOR_ANIM_DURATION_MS = 220L;
 
     private HorizontalScrollView scrollView;
@@ -49,8 +57,11 @@ public class VoyahOemTabBar extends FrameLayout {
     private final List<View> tabBadgeViews = new ArrayList<>();
     private final List<Boolean> tabBadges = new ArrayList<>();
 
+    private Typeface activeTypeface;
+    private Typeface inactiveTypeface;
     private boolean scrollable = false;
-    private float textSizeSp = VoyahOemTokens.TEXT_SIZE_TITLE_SP;
+    private float textSizeSp = DEFAULT_TEXT_SIZE_SP;
+    private float customTabGapDp = -1f;
     private int selectedIndex = -1;
     private OnTabSelectedListener selectedListener;
     private ValueAnimator indicatorAnimator;
@@ -74,25 +85,30 @@ public class VoyahOemTabBar extends FrameLayout {
         setClipChildren(false);
         setClipToPadding(false);
 
+        activeTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        inactiveTypeface = VoyahOemTokens.regularTypeface();
+
         tabsContainer = new LinearLayout(context);
         tabsContainer.setOrientation(LinearLayout.HORIZONTAL);
-        tabsContainer.setGravity(Gravity.CENTER_VERTICAL);
+        tabsContainer.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
 
         int dividerHeight = Math.max(1, VoyahOemTokens.dp2px(context, 1f));
         dividerView = new View(context);
         dividerView.setBackgroundColor(COLOR_DIVIDER);
         dividerLp = new LayoutParams(LayoutParams.MATCH_PARENT, dividerHeight, Gravity.BOTTOM);
 
-        int indicatorHeight = VoyahOemTokens.dp2px(context, 3f);
+        int indicatorWidth = VoyahOemTokens.dp2px(context, INDICATOR_WIDTH_DP);
+        int indicatorHeight = VoyahOemTokens.dp2px(context, INDICATOR_HEIGHT_DP);
         indicatorDrawable = new GradientDrawable();
         indicatorDrawable.setShape(GradientDrawable.RECTANGLE);
         indicatorDrawable.setColor(COLOR_ACTIVE);
-        indicatorDrawable.setCornerRadius(indicatorHeight / 2f);
+        indicatorDrawable.setCornerRadius(0f);
 
         indicatorView = new View(context);
         indicatorView.setBackground(indicatorDrawable);
         indicatorView.setVisibility(View.INVISIBLE);
-        indicatorLp = new LayoutParams(VoyahOemTokens.dp2px(context, 48f), indicatorHeight, Gravity.BOTTOM | Gravity.START);
+        indicatorLp = new LayoutParams(indicatorWidth, indicatorHeight, Gravity.BOTTOM | Gravity.START);
+        indicatorLp.bottomMargin = dividerHeight;
 
         rebuildLayout();
     }
@@ -106,8 +122,12 @@ public class VoyahOemTabBar extends FrameLayout {
             scrollView.removeAllViews();
         }
 
+        Context ctx = getContext();
+        int padStart = VoyahOemTokens.dp2px(ctx, START_INSET_DP);
+        int padEnd = scrollable ? VoyahOemTokens.dp2px(ctx, SCROLLABLE_END_INSET_DP) : 0;
+        tabsContainer.setPaddingRelative(padStart, 0, padEnd, 0);
+
         if (scrollable) {
-            Context ctx = getContext();
             if (scrollView == null) {
                 scrollView = new HorizontalScrollView(ctx);
                 scrollView.setHorizontalScrollBarEnabled(false);
@@ -130,6 +150,32 @@ public class VoyahOemTabBar extends FrameLayout {
             addView(tabsContainer, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
             addView(dividerView, dividerLp);
             addView(indicatorView, indicatorLp);
+        }
+    }
+
+    private float getEffectiveTabGapDp() {
+        if (customTabGapDp >= 0f) {
+            return customTabGapDp;
+        }
+        return scrollable ? DEFAULT_TAB_GAP_SCROLLABLE_DP : DEFAULT_TAB_GAP_FIXED_DP;
+    }
+
+    public void setTabGapDp(float dp) {
+        this.customTabGapDp = Math.max(0f, dp);
+        applyTabGaps();
+        requestLayout();
+    }
+
+    private void applyTabGaps() {
+        int gapPx = VoyahOemTokens.dp2px(getContext(), getEffectiveTabGapDp());
+        int count = tabItemViews.size();
+        for (int i = 0; i < count; i++) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tabItemViews.get(i).getLayoutParams();
+            int desiredMarginEnd = (i < count - 1) ? gapPx : 0;
+            if (lp.getMarginEnd() != desiredMarginEnd) {
+                lp.setMarginEnd(desiredMarginEnd);
+                tabItemViews.get(i).setLayoutParams(lp);
+            }
         }
     }
 
@@ -186,20 +232,21 @@ public class VoyahOemTabBar extends FrameLayout {
         }
 
         Context ctx = getContext();
-        int padHoriz = VoyahOemTokens.dp2px(ctx, scrollable ? 20f : 12f);
         int padVert = VoyahOemTokens.dp2px(ctx, 12f);
+        int gapPx = VoyahOemTokens.dp2px(ctx, getEffectiveTabGapDp());
         int badgeSize = VoyahOemTokens.dp2px(ctx, 6f);
         int badgeMarginStart = VoyahOemTokens.dp2px(ctx, 6f);
+        int count = newTabs.size();
 
-        for (int i = 0; i < newTabs.size(); i++) {
+        for (int i = 0; i < count; i++) {
             final int index = i;
             final CharSequence label = (newTabs.get(i) != null) ? newTabs.get(i) : "";
             tabs.add(label);
 
             LinearLayout tabItem = new LinearLayout(ctx);
             tabItem.setOrientation(LinearLayout.HORIZONTAL);
-            tabItem.setGravity(Gravity.CENTER);
-            tabItem.setPadding(padHoriz, padVert, padHoriz, padVert);
+            tabItem.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            tabItem.setPaddingRelative(0, padVert, 0, padVert);
             tabItem.setClickable(true);
             tabItem.setFocusable(true);
             tabItem.setOnClickListener(v -> {
@@ -214,10 +261,10 @@ public class VoyahOemTabBar extends FrameLayout {
 
             TextView tv = new TextView(ctx);
             tv.setText(label);
-            tv.setTypeface(VoyahOemTokens.regularTypeface());
+            tv.setTypeface(inactiveTypeface);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp);
             tv.setTextColor(COLOR_INACTIVE);
-            tv.setGravity(Gravity.CENTER);
+            tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             tv.setMaxLines(2);
             tv.setEllipsize(TextUtils.TruncateAt.END);
             tabItem.addView(tv, new LinearLayout.LayoutParams(
@@ -231,17 +278,16 @@ public class VoyahOemTabBar extends FrameLayout {
             badgeDot.setBackground(badgeBg);
             badgeDot.setVisibility(View.GONE);
             LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(badgeSize, badgeSize);
+            badgeLp.gravity = Gravity.CENTER_VERTICAL;
             badgeLp.setMarginStart(badgeMarginStart);
             tabItem.addView(badgeDot, badgeLp);
 
-            LinearLayout.LayoutParams lp = scrollable
-                    ? new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                            LinearLayout.LayoutParams.MATCH_PARENT)
-                    : new LinearLayout.LayoutParams(
-                            0,
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            1.0f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT);
+            if (i < count - 1) {
+                lp.setMarginEnd(gapPx);
+            }
             tabsContainer.addView(tabItem, lp);
             tabItemViews.add(tabItem);
             tabViews.add(tv);
@@ -280,7 +326,10 @@ public class VoyahOemTabBar extends FrameLayout {
 
     private void updateTabColors() {
         for (int i = 0; i < tabViews.size(); i++) {
-            tabViews.get(i).setTextColor(i == selectedIndex ? COLOR_ACTIVE : COLOR_INACTIVE);
+            TextView tv = tabViews.get(i);
+            boolean active = (i == selectedIndex);
+            tv.setTextColor(active ? COLOR_ACTIVE : COLOR_INACTIVE);
+            tv.setTypeface(active ? activeTypeface : inactiveTypeface);
         }
     }
 
@@ -297,8 +346,9 @@ public class VoyahOemTabBar extends FrameLayout {
     private void positionIndicator(int index, boolean animate) {
         if (index < 0 || index >= tabItemViews.size()) return;
         View targetTab = tabItemViews.get(index);
-        int tabWidth = targetTab.getWidth();
-        if (tabWidth <= 0) {
+        TextView targetLabel = tabViews.get(index);
+        int labelWidth = targetLabel.getWidth();
+        if (targetTab.getWidth() <= 0 || labelWidth <= 0) {
             post(() -> {
                 if (selectedIndex == index) {
                     positionIndicator(index, false);
@@ -307,22 +357,14 @@ public class VoyahOemTabBar extends FrameLayout {
             return;
         }
 
-        Context ctx = getContext();
-        int desiredWidth = Math.round(tabWidth * 0.45f);
-        int minWidth = VoyahOemTokens.dp2px(ctx, 36f);
-        int maxWidth = VoyahOemTokens.dp2px(ctx, 72f);
-        int indicatorWidth = Math.max(minWidth, Math.min(maxWidth, desiredWidth));
-        if (indicatorWidth > tabWidth) {
-            indicatorWidth = tabWidth;
-        }
-
+        int indicatorWidth = VoyahOemTokens.dp2px(getContext(), INDICATOR_WIDTH_DP);
         LayoutParams lp = (LayoutParams) indicatorView.getLayoutParams();
         if (lp.width != indicatorWidth) {
             lp.width = indicatorWidth;
             indicatorView.setLayoutParams(lp);
         }
 
-        float targetX = targetTab.getLeft() + (tabWidth - indicatorWidth) / 2f;
+        float targetX = targetTab.getLeft() + targetLabel.getLeft() + (labelWidth - indicatorWidth) / 2f;
 
         cancelIndicatorAnimation();
         boolean wasVisible = indicatorView.getVisibility() == View.VISIBLE;

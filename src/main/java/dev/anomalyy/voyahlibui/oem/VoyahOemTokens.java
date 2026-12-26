@@ -16,6 +16,9 @@ public final class VoyahOemTokens {
 
     public static final int COLOR_SCREEN_BG = 0xFF000000;
     public static final int COLOR_CURTAIN_BG = 0xFF191D22;
+    public static final int COLOR_NAV_ACTIVE = 0xFF33A3FF;
+    public static final int COLOR_NAV_INACTIVE = 0xFFA5A9AD;
+    public static final int COLOR_DIVIDER_HAIRLINE = 0x1AFFFFFF;
     public static final int COLOR_TILE_BG = 0x802C323E;
     public static final int COLOR_TILE_ACTIVE = 0xFF0088FF;
     public static final int COLOR_DIALOG_BG = 0xFF23272A;

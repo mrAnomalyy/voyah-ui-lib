@@ -589,16 +589,13 @@ public class StorybookActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setPadding(dp(24), dp(24), dp(36), dp(24));
+        root.setPadding(dp(24), dp(24), dp(48), dp(24));
 
         VoyahOemNavRail navRail = new VoyahOemNavRail(this);
-        GradientDrawable railBg = new GradientDrawable();
-        railBg.setColor(0xFF191D22);
-        railBg.setCornerRadius(dp(20));
-        navRail.setBackground(railBg);
-        navRail.setPadding(0, dp(16), 0, dp(16));
+        navRail.setStyle(VoyahOemNavRail.STYLE_SIDEBAR);
+        navRail.setPadding(0, dp(24), 0, dp(24));
         navRail.setItems(Arrays.asList(
-                new VoyahOemNavRail.NavItem(1, R.drawable.voyah_ic_drive_comfort, "Вождение"),
+                new VoyahOemNavRail.NavItem(1, R.drawable.voyah_ic_drive_comfort, "Опыт вождения"),
                 new VoyahOemNavRail.NavItem(2, R.drawable.voyah_ic_booking, "Энергия"),
                 new VoyahOemNavRail.NavItem(3, R.drawable.voyah_ic_settings_gear, "Звук"),
                 new VoyahOemNavRail.NavItem(4, R.drawable.voyah_ic_adb_wifi, "Дисплей"),
@@ -606,8 +603,7 @@ public class StorybookActivity extends Activity {
         ));
         navRail.setSelectedIndex(0);
         LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(
-                dp(140), ViewGroup.LayoutParams.MATCH_PARENT);
-        railLp.rightMargin = dp(28);
+                dp(290), ViewGroup.LayoutParams.MATCH_PARENT);
         root.addView(navRail, railLp);
 
         LinearLayout content = new LinearLayout(this);
@@ -622,9 +618,15 @@ public class StorybookActivity extends Activity {
         ));
         tabBar.setSelectedIndex(0);
         LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(80));
         tabLp.bottomMargin = dp(28);
         content.addView(tabBar, tabLp);
+
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(36), 0, 0, 0);
+        content.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView segLabel = new TextView(this);
         segLabel.setText("VoyahOemSegmentBar — STYLE_PILL (с шевроном на «Собств.»)");
@@ -633,7 +635,7 @@ public class StorybookActivity extends Activity {
         LinearLayout.LayoutParams segLabelLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         segLabelLp.bottomMargin = dp(10);
-        content.addView(segLabel, segLabelLp);
+        body.addView(segLabel, segLabelLp);
 
         VoyahOemSegmentBar pillSeg = new VoyahOemSegmentBar(this);
         pillSeg.setStyle(VoyahOemSegmentBar.STYLE_PILL);
@@ -647,7 +649,7 @@ public class StorybookActivity extends Activity {
         LinearLayout.LayoutParams segLp = new LinearLayout.LayoutParams(
                 dp(880), dp(72));
         segLp.bottomMargin = dp(32);
-        content.addView(pillSeg, segLp);
+        body.addView(pillSeg, segLp);
 
         // Track slider card
         LinearLayout sliderCard = new LinearLayout(this);
@@ -678,7 +680,7 @@ public class StorybookActivity extends Activity {
         sliderCard.addView(displayBrightness, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        content.addView(sliderCard, new LinearLayout.LayoutParams(
+        body.addView(sliderCard, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         root.addView(content, new LinearLayout.LayoutParams(
