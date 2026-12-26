@@ -3,6 +3,7 @@ package dev.anomalyy.voyahlibui.oem;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -10,6 +11,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -32,10 +34,15 @@ public class VoyahOemSwitchRow extends LinearLayout {
         void onCheckedChanged(VoyahOemSwitchRow row, boolean isChecked);
     }
 
+    private static final int COLOR_DIVIDER = 0x1FFFFFFF;
+
+    private LinearLayout contentRow;
+    private ImageView iconView;
     private Switch switchView;
     private LinearLayout textContainer;
     private TextView titleView;
     private TextView subtitleView;
+    private View dividerView;
 
     private int switchGravity = SWITCH_START;
     private boolean suppressListener = false;
@@ -62,17 +69,24 @@ public class VoyahOemSwitchRow extends LinearLayout {
     }
 
     private void init(Context context) {
-        setOrientation(HORIZONTAL);
-        setGravity(Gravity.CENTER_VERTICAL);
-        setMinimumHeight(VoyahOemTokens.dp2px(context, 72));
-        int hPad = VoyahOemTokens.dp2px(context, 20);
-        int vPad = VoyahOemTokens.dp2px(context, 14);
-        setPaddingRelative(hPad, vPad, hPad, vPad);
+        setOrientation(VERTICAL);
         setClickable(true);
         setFocusable(true);
         setBackground(createPressedBackground());
 
         Typeface regular = VoyahOemTokens.regularTypeface();
+        int hPad = VoyahOemTokens.dp2px(context, 24);
+        int vPad = VoyahOemTokens.dp2px(context, 14);
+
+        contentRow = new LinearLayout(context);
+        contentRow.setOrientation(HORIZONTAL);
+        contentRow.setGravity(Gravity.CENTER_VERTICAL);
+        contentRow.setMinimumHeight(VoyahOemTokens.dp2px(context, 72));
+        contentRow.setPaddingRelative(hPad, vPad, hPad, vPad);
+
+        iconView = new ImageView(context);
+        iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iconView.setVisibility(View.GONE);
 
         switchView = new Switch(context);
         switchView.setTrackResource(R.drawable.voyah_oem_switch_track);
@@ -118,6 +132,22 @@ public class VoyahOemSwitchRow extends LinearLayout {
         ));
         textContainer.addView(subtitleView, subLp);
 
+        addView(contentRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+        dividerView = new View(context);
+        dividerView.setBackgroundColor(COLOR_DIVIDER);
+        dividerView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.max(1, VoyahOemTokens.dp2px(context, 1))
+        );
+        divLp.setMarginStart(hPad);
+        divLp.setMarginEnd(hPad);
+        addView(dividerView, divLp);
+
         super.setOnClickListener(v -> {
             if (isEnabled() && switchView != null) {
                 switchView.toggle();
@@ -135,8 +165,14 @@ public class VoyahOemSwitchRow extends LinearLayout {
     }
 
     private void layoutChildrenForGravity() {
-        removeAllViews();
-        int gap = VoyahOemTokens.dp2px(getContext(), 20);
+        contentRow.removeAllViews();
+        Context ctx = getContext();
+        int gap = VoyahOemTokens.dp2px(ctx, 20);
+        int iconSize = VoyahOemTokens.dp2px(ctx, 32);
+        int iconGap = VoyahOemTokens.dp2px(ctx, 16);
+
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+        iconLp.setMarginEnd(iconGap);
 
         LinearLayout.LayoutParams switchLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -150,12 +186,14 @@ public class VoyahOemSwitchRow extends LinearLayout {
 
         if (switchGravity == SWITCH_END) {
             textLp.setMarginEnd(gap);
-            addView(textContainer, textLp);
-            addView(switchView, switchLp);
+            contentRow.addView(iconView, iconLp);
+            contentRow.addView(textContainer, textLp);
+            contentRow.addView(switchView, switchLp);
         } else {
             switchLp.setMarginEnd(gap);
-            addView(switchView, switchLp);
-            addView(textContainer, textLp);
+            contentRow.addView(switchView, switchLp);
+            contentRow.addView(iconView, iconLp);
+            contentRow.addView(textContainer, textLp);
         }
     }
 
@@ -216,10 +254,45 @@ public class VoyahOemSwitchRow extends LinearLayout {
         this.checkedChangeListener = listener;
     }
 
+    public void setIconDrawable(Drawable drawable) {
+        if (iconView == null) {
+            return;
+        }
+        if (drawable == null) {
+            iconView.setImageDrawable(null);
+            iconView.setVisibility(View.GONE);
+        } else {
+            iconView.setImageDrawable(drawable);
+            iconView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void setIconRes(int resId) {
+        if (iconView == null) {
+            return;
+        }
+        if (resId == 0) {
+            iconView.setImageDrawable(null);
+            iconView.setVisibility(View.GONE);
+        } else {
+            iconView.setImageResource(resId);
+            iconView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void setShowDivider(boolean show) {
+        if (dividerView != null) {
+            dividerView.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
+    }
+
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
         setAlpha(enabled ? 1f : 0.45f);
+        if (iconView != null) {
+            iconView.setEnabled(enabled);
+        }
         if (switchView != null) {
             switchView.setEnabled(enabled);
         }

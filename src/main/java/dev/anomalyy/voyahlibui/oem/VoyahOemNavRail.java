@@ -166,6 +166,9 @@ public class VoyahOemNavRail extends LinearLayout {
     private void buildSidebarItems(List<NavItem> newItems) {
         setGravity(Gravity.TOP | Gravity.START);
         Context ctx = getContext();
+        if (getPaddingTop() == 0) {
+            setPaddingRelative(getPaddingStart(), VoyahOemTokens.dp2px(ctx, 24f), getPaddingEnd(), getPaddingBottom());
+        }
         int itemHeight = VoyahOemTokens.dp2px(ctx, 80f);
         int itemMarginStart = VoyahOemTokens.dp2px(ctx, 10f);
         int itemGapBottom = VoyahOemTokens.dp2px(ctx, 20f);

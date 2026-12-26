@@ -30,7 +30,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.mrAnomalyy"
                 artifactId = "voyah-ui-lib"
-                version = "0.2.1"
+                version = "0.2.2"
             }
         }
     }
