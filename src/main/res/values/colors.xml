@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Night OEM VOYAH Tokens -->
+    <color name="voyah_oem_screen_bg">#FF000000</color>
     <color name="voyah_oem_curtain_bg">#FF191D22</color>
     <color name="voyah_oem_tile_bg">#802C323E</color>
     <color name="voyah_oem_tile_active">#FF0088FF</color>

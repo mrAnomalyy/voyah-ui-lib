@@ -14,6 +14,7 @@ public final class VoyahOemTokens {
     // OEM Night Colors
     // =========================================================================
 
+    public static final int COLOR_SCREEN_BG = 0xFF000000;
     public static final int COLOR_CURTAIN_BG = 0xFF191D22;
     public static final int COLOR_TILE_BG = 0x802C323E;
     public static final int COLOR_TILE_ACTIVE = 0xFF0088FF;

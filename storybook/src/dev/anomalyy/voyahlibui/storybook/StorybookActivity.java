@@ -585,7 +585,7 @@ public class StorybookActivity extends Activity {
     // 09: OEM Nav Rail, Tab Bar, Pill Segment & Track Sliders
     // =========================================================================
     private void buildOemNavAndTabs(FrameLayout stage) {
-        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_screen_bg));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
@@ -692,7 +692,7 @@ public class StorybookActivity extends Activity {
     // 10: OEM Switch Rows, Settings Rows, Feature Cards & Pill Buttons
     // =========================================================================
     private void buildOemRowsAndCards(FrameLayout stage) {
-        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_screen_bg));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -854,7 +854,7 @@ public class StorybookActivity extends Activity {
     // 11: OEM Analytics (Metric Summary, Stacked Bar) & Status Banners
     // =========================================================================
     private void buildOemAnalyticsAndStatus(FrameLayout stage) {
-        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_screen_bg));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = makeVerticalPage("VoyahOem* — Analytics & Status Banners");
@@ -930,7 +930,7 @@ public class StorybookActivity extends Activity {
     // 12: OEM Audio Center Kit (Header, Scrollable TabBar, Card, Track Sliders)
     // =========================================================================
     private void buildOemAudioCenterKit(FrameLayout stage) {
-        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_screen_bg));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
