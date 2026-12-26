@@ -37,6 +37,14 @@
             android:textColor="@color/voyah_oem_text_body"
             android:textSize="22sp" />
 
+        <FrameLayout
+            android:id="@+id/voyah_confirm_custom_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/voyah_confirm_checkbox_row"
             android:layout_width="match_parent"

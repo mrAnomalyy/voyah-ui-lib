@@ -1,10 +1,15 @@
 package dev.anomalyy.voyahlibui.oem;
 
+import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.Switch;
@@ -28,6 +33,8 @@ public class VoyahOemConfirmDialog {
     private String message = "";
     private String checkboxLabel = null;
     private boolean checkboxChecked = false;
+    private View customView = null;
+    private boolean cancelable = true;
 
     private String cancelLabel = null;
     private Runnable onCancel = null;
@@ -36,6 +43,7 @@ public class VoyahOemConfirmDialog {
     private Runnable onDismiss = null;
 
     private View overlayView;
+    private Dialog dialog;
     private View switchRowView;
     private Switch switchView;
     private TextView switchLabelView;
@@ -59,12 +67,22 @@ public class VoyahOemConfirmDialog {
 
     public VoyahOemConfirmDialog setMessage(String message) {
         this.message = (message != null) ? message : "";
-        if (overlayView != null) {
-            TextView tv = overlayView.findViewById(R.id.voyah_confirm_message);
-            if (tv != null) {
-                tv.setTypeface(VoyahOemTokens.regularTypeface());
-                tv.setText(this.message);
-            }
+        applyMessage();
+        return this;
+    }
+
+    public VoyahOemConfirmDialog setContentView(View customView) {
+        this.customView = customView;
+        applyCustomView();
+        applyMessage();
+        return this;
+    }
+
+    public VoyahOemConfirmDialog setCancelable(boolean cancelable) {
+        this.cancelable = cancelable;
+        if (dialog != null) {
+            dialog.setCancelable(cancelable);
+            dialog.setCanceledOnTouchOutside(cancelable);
         }
         return this;
     }
@@ -115,15 +133,69 @@ public class VoyahOemConfirmDialog {
         dismissSilently();
         dismissedOnce = false;
 
-        overlayView = LayoutInflater.from(context).inflate(R.layout.voyah_oem_confirm_dialog, host, false);
+        overlayView = inflateAndBind(host);
 
-        View backdrop = overlayView.findViewById(R.id.voyah_confirm_backdrop);
-        View card = overlayView.findViewById(R.id.voyah_confirm_card);
-        TextView tvTitle = overlayView.findViewById(R.id.voyah_confirm_title);
-        TextView tvMessage = overlayView.findViewById(R.id.voyah_confirm_message);
-        switchRowView = overlayView.findViewById(R.id.voyah_confirm_checkbox_row);
-        switchView = overlayView.findViewById(R.id.voyah_confirm_checkbox);
-        switchLabelView = overlayView.findViewById(R.id.voyah_confirm_checkbox_label);
+        host.addView(overlayView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        return overlayView;
+    }
+
+    public Dialog showAsDialog() {
+        dismissSilently();
+        dismissedOnce = false;
+
+        Dialog d = new Dialog(context);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setCancelable(cancelable);
+        d.setCanceledOnTouchOutside(cancelable);
+
+        FrameLayout root = new FrameLayout(context);
+        overlayView = inflateAndBind(root);
+        root.addView(overlayView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        d.setContentView(root, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        Window window = d.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
+        d.setOnCancelListener(dlg -> {
+            if (onCancel != null) {
+                onCancel.run();
+            }
+        });
+        d.setOnDismissListener(dlg -> {
+            if (this.dialog == dlg) {
+                this.dialog = null;
+                clearOverlayRefs();
+                notifyDismissOnce();
+            }
+        });
+
+        this.dialog = d;
+        d.show();
+        return d;
+    }
+
+    private View inflateAndBind(ViewGroup parent) {
+        View root = LayoutInflater.from(context).inflate(R.layout.voyah_oem_confirm_dialog, parent, false);
+
+        View backdrop = root.findViewById(R.id.voyah_confirm_backdrop);
+        View card = root.findViewById(R.id.voyah_confirm_card);
+        TextView tvTitle = root.findViewById(R.id.voyah_confirm_title);
+        switchRowView = root.findViewById(R.id.voyah_confirm_checkbox_row);
+        switchView = root.findViewById(R.id.voyah_confirm_checkbox);
+        switchLabelView = root.findViewById(R.id.voyah_confirm_checkbox_label);
 
         if (switchRowView != null) {
             switchRowView.setOnClickListener(v -> {
@@ -138,16 +210,13 @@ public class VoyahOemConfirmDialog {
             tvTitle.setTypeface(VoyahOemTokens.regularTypeface());
             tvTitle.setText(title);
         }
-        if (tvMessage != null) {
-            tvMessage.setTypeface(VoyahOemTokens.regularTypeface());
-            tvMessage.setText(message);
-        }
         if (card != null) {
             card.setClickable(true);
             card.setFocusable(true);
         }
         if (backdrop != null) {
             backdrop.setOnClickListener(v -> {
+                if (!cancelable) return;
                 v.playSoundEffect(SoundEffectConstants.CLICK);
                 dismiss();
                 if (onCancel != null) {
@@ -156,26 +225,36 @@ public class VoyahOemConfirmDialog {
             });
         }
 
+        overlayView = root;
+        applyMessage();
+        applyCustomView();
         applyCheckbox();
         applyButtons();
 
-        host.addView(overlayView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-        return overlayView;
+        return root;
     }
 
     public void dismiss() {
+        if (dialog != null) {
+            Dialog d = dialog;
+            if (d.isShowing()) {
+                d.dismiss();
+            } else {
+                dialog = null;
+                clearOverlayRefs();
+                notifyDismissOnce();
+            }
+            return;
+        }
         if (overlayView == null) return;
         dismissSilently();
-        if (!dismissedOnce && onDismiss != null) {
-            dismissedOnce = true;
-            onDismiss.run();
-        }
+        notifyDismissOnce();
     }
 
     public boolean isShowing() {
+        if (dialog != null && dialog.isShowing()) {
+            return true;
+        }
         return overlayView != null && overlayView.getParent() != null;
     }
 
@@ -183,7 +262,27 @@ public class VoyahOemConfirmDialog {
         return overlayView;
     }
 
+    private void notifyDismissOnce() {
+        if (!dismissedOnce && onDismiss != null) {
+            dismissedOnce = true;
+            onDismiss.run();
+        }
+    }
+
     private void dismissSilently() {
+        if (dialog != null) {
+            Dialog d = dialog;
+            dialog = null;
+            d.setOnDismissListener(null);
+            d.setOnCancelListener(null);
+            if (d.isShowing()) {
+                d.dismiss();
+            }
+        }
+        clearOverlayRefs();
+    }
+
+    private void clearOverlayRefs() {
         if (overlayView != null) {
             if (overlayView.getParent() instanceof ViewGroup) {
                 ((ViewGroup) overlayView.getParent()).removeView(overlayView);
@@ -193,6 +292,39 @@ public class VoyahOemConfirmDialog {
         switchRowView = null;
         switchView = null;
         switchLabelView = null;
+    }
+
+    private void applyMessage() {
+        if (overlayView == null) return;
+        TextView tv = overlayView.findViewById(R.id.voyah_confirm_message);
+        if (tv == null) return;
+        tv.setTypeface(VoyahOemTokens.regularTypeface());
+        if (message.isEmpty() && customView != null) {
+            tv.setText("");
+            tv.setVisibility(View.GONE);
+        } else {
+            tv.setText(message);
+            tv.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void applyCustomView() {
+        if (overlayView == null) return;
+        FrameLayout container = overlayView.findViewById(R.id.voyah_confirm_custom_container);
+        if (container == null) return;
+        container.removeAllViews();
+        if (customView != null) {
+            if (customView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) customView.getParent()).removeView(customView);
+            }
+            container.addView(customView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+            container.setVisibility(View.VISIBLE);
+        } else {
+            container.setVisibility(View.GONE);
+        }
     }
 
     private void applyCheckbox() {

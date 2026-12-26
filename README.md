@@ -25,21 +25,25 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 - `VoyahOemSegmentBar` — multi-segment selector bar (`#802C323E` container + `#FF0088FF` active pill; supports `STYLE_CURTAIN` and `STYLE_PILL` with optional trailing chevron).
 - `VoyahOemPaletteView` — edit-mode drawer (`460dp`, `#F223272A`, `26dp` radius) for hidden tiles and widgets.
 - `VoyahOemPickerDialog` — modal overlay picker (`#D9090B0E` scrim, `512dp` `#FF23272A` card, vector close/check icons, optional footer pill buttons).
-- `VoyahOemConfirmDialog` — modal confirmation dialog (`640dp` `#FF23272A` card, optional checkbox, secondary/primary `45dp` pill buttons).
+- `VoyahOemConfirmDialog` — modal confirmation dialog (`640dp` `#FF23272A` card, optional switch/checkbox, custom `setContentView(View)`, `showAsDialog()`, `setCancelable(boolean)`, secondary/primary pill buttons).
+- `VoyahOemInputDialog` — builder-style OEM text input dialog wrapping `VoyahOemConfirmDialog` with a styled single-line `EditText` (`#802C323E`, `16dp` corners, `22sp` Regular text).
 
 ### OEM Full-Screen `com.voyah.car` (`VoyahOem*`)
+- `VoyahOemHeader` — navigation header (`72dp` min height) with optional `48dp` back button, `30sp` Regular title, and optional trailing slot (`setEndView`).
+- `VoyahOemCard` — borderless grouped card container (`#FF14171D`, `20dp` corners) with automatic `1dp` hairline dividers between visible child rows.
 - `VoyahOemNavRail` — left vertical navigation rail (`140dp` typical) with soft translucent active card and `#FF0088FF` icon/label tint.
-- `VoyahOemTabBar` — top horizontal underline tab bar with animated `#FF0088FF` indicator over a subtle hairline divider.
-- `VoyahOemTrackSlider` — thin horizontal track slider with white circular thumb (zero border) and optional min/max text labels or icons.
+- `VoyahOemTabBar` — top horizontal underline tab bar with animated `#FF0088FF` indicator over a subtle hairline divider; supports horizontal scrolling (`setScrollable(true)`), `setTextSizeSp(float)`, and per-tab dot badges (`setTabBadge(int, boolean)`).
+- `VoyahOemTrackSlider` — thin horizontal track slider with white circular thumb (zero border), optional min/max text labels or icons, `OnTrackingListener`, `getSeekBar()`, and disabled state via `setEnabled(boolean)`.
 - `VoyahOemSwitchRow` — zero-stroke OEM switch row supporting `SWITCH_START`, `SWITCH_END`, and disabled state.
-- `VoyahOemSettingsRow` — settings/info list row with title, optional multi-line description, trailing chevron, and hairline bottom divider.
+- `VoyahOemSettingsRow` — settings/info list row with optional leading icon (`setIconRes`/`setIconDrawable`), title, optional multi-line description, optional trailing value (`setValueText`), trailing chevron, and hairline bottom divider.
 - `VoyahOemFeatureCard` — driving assistant / feature card with switch, optional badge, info icon, center illustration, and settings gear button.
 - `VoyahOemMetricSummaryView` — nested rounded KPI summary container (`#FF14181E`, `18dp` radius) with equal-weight metric columns and optional vertical dividers.
 - `VoyahOemStackedBarView` — horizontal proportional stacked bar chart with clipped rounded outer ends and a multi-column legend.
 - `VoyahOemStatusBanner` — compact status banner with optional clickable info icon in inline or `cardStyle` mode.
 
 ### OLED Companion (`VoyahOled*`)
-- `VoyahOledToggleRow` — `76dp` true-black settings row with title, optional subtitle, ripple feedback, and custom `72×40dp` OLED switch.
+- `VoyahOledCard` — true-black grouped card container backed by `R.drawable.voyah_oled_card` with automatic `1dp` hairline dividers between visible child rows.
+- `VoyahOledToggleRow` — `76dp` true-black settings row with optional leading icon (`setIconRes`/`setIconDrawable`), title, optional subtitle, optional trailing value (`setValueText`), ripple feedback, and custom `72×40dp` OLED switch.
 - Themes & Drawables: `Theme.Voyah.OemOverlay`, `Theme.Voyah.Oled`, `Theme.Voyah.Oled.TimePickerDialog`, `voyah_oled_*` cards, buttons, chips, segment tabs, seekbar, and switch drawables.
 
 ---
@@ -60,6 +64,21 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 
 ## Быстрый старт / Quick Usage
 
+### JitPack / Gradle
+```gradle
+// settings.gradle
+dependencyResolutionManagement {
+    repositories {
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+// module build.gradle
+dependencies {
+    implementation 'com.github.mrAnomalyy:voyah-ui-lib:v0.2.0'
+}
+```
+
 ### Storybook и скриншоты компонентов
 
 В репозиторий добавлено минимальное APK-приложение сторибука (`storybook/`, собирается без Gradle через `aapt2 + javac + d8 + apksigner`) и скрипты для быстрой генерации скриншотов на подключенном автомобиле или Android-эмуляторе:
@@ -68,7 +87,7 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 # Собрать APK сторибука (build/storybook/voyah-ui-storybook.apk)
 ./scripts/build_storybook.sh
 
-# Снять все 11 экранов сторибука в docs/storybook/ и сгенерировать docs/storybook/README.md + hero_landing.png
+# Снять все 13 экранов сторибука в docs/storybook/ и сгенерировать docs/storybook/README.md + hero_landing.png
 ./scripts/capture_storybook.sh -s aaeb4f94 --build
 
 # Пересобрать только лендинг-баннер hero_landing.png из текущих скриншотов (требуется ImageMagick / magick)
@@ -101,6 +120,8 @@ Zero-dependency Pure Android SDK UI library (`dev.anomalyy.voyahlibui`) for **VO
 - `09_oem_nav_and_tabs` — `VoyahOemNavRail`, `VoyahOemTabBar`, `VoyahOemSegmentBar` (`STYLE_PILL` с шевроном) и `VoyahOemTrackSlider` (подписи и иконки)
 - `10_oem_rows_and_cards` — `VoyahOemSwitchRow`, `VoyahOemSettingsRow`, `VoyahOemFeatureCard` и `voyah_oem_pill_btn_primary`/`secondary` (enabled/disabled)
 - `11_oem_analytics_and_status` — `VoyahOemMetricSummaryView`, `VoyahOemStackedBarView` и `VoyahOemStatusBanner` (inline и `cardStyle`)
+- `12_oem_audio_center_kit` — `VoyahOemHeader`, скроллируемый `VoyahOemTabBar` (`19sp` + бейджи), `VoyahOemCard` с `VoyahOemSettingsRow` (иконка + значение) и `VoyahOemTrackSlider` (enabled/disabled)
+- `13_oem_input_dialog` — `VoyahOemInputDialog` поверх экрана `12_oem_audio_center_kit`
 
 ### `VoyahMatrixLayout` & `VoyahOemTileView`
 ```java

@@ -71,6 +71,8 @@ STORIES=(
     "09_oem_nav_and_tabs"
     "10_oem_rows_and_cards"
     "11_oem_analytics_and_status"
+    "12_oem_audio_center_kit"
+    "13_oem_input_dialog"
 )
 
 for story in "${STORIES[@]}"; do

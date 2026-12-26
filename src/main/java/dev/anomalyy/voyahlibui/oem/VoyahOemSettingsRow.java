@@ -3,6 +3,7 @@ package dev.anomalyy.voyahlibui.oem;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -24,8 +25,10 @@ public class VoyahOemSettingsRow extends LinearLayout {
 
     private static final int COLOR_DIVIDER = 0x1FFFFFFF;
 
+    private ImageView iconView;
     private TextView titleView;
     private TextView descriptionView;
+    private TextView valueView;
     private ImageView chevronView;
     private View dividerView;
 
@@ -65,6 +68,13 @@ public class VoyahOemSettingsRow extends LinearLayout {
         contentRow.setMinimumHeight(VoyahOemTokens.dp2px(context, 72));
         contentRow.setPaddingRelative(hPad, vPad, hPad, vPad);
 
+        iconView = new ImageView(context);
+        iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iconView.setVisibility(View.GONE);
+        int iconSize = VoyahOemTokens.dp2px(context, 28);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+        iconLp.setMarginEnd(VoyahOemTokens.dp2px(context, 16));
+
         LinearLayout textContainer = new LinearLayout(context);
         textContainer.setOrientation(VERTICAL);
         textContainer.setGravity(Gravity.CENTER_VERTICAL);
@@ -94,6 +104,20 @@ public class VoyahOemSettingsRow extends LinearLayout {
         ));
         textContainer.addView(descriptionView, descLp);
 
+        valueView = new TextView(context);
+        valueView.setTypeface(regular);
+        valueView.setTextColor(VoyahOemTokens.COLOR_TEXT_STATUS);
+        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+        valueView.setIncludeFontPadding(false);
+        valueView.setMaxLines(1);
+        valueView.setEllipsize(TextUtils.TruncateAt.END);
+        valueView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        valueLp.setMarginStart(VoyahOemTokens.dp2px(context, 12));
+
         chevronView = new ImageView(context);
         chevronView.setImageResource(R.drawable.voyah_ic_chevron_right_oem);
         chevronView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
@@ -107,7 +131,9 @@ public class VoyahOemSettingsRow extends LinearLayout {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 1f
         );
+        contentRow.addView(iconView, iconLp);
         contentRow.addView(textContainer, textLp);
+        contentRow.addView(valueView, valueLp);
         contentRow.addView(chevronView, chevronLp);
 
         addView(contentRow, new LinearLayout.LayoutParams(
@@ -132,6 +158,45 @@ public class VoyahOemSettingsRow extends LinearLayout {
         states.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(0x14FFFFFF));
         states.addState(new int[]{}, new ColorDrawable(0x00000000));
         return states;
+    }
+
+    public void setIconDrawable(Drawable drawable) {
+        if (iconView == null) {
+            return;
+        }
+        if (drawable == null) {
+            iconView.setImageDrawable(null);
+            iconView.setVisibility(View.GONE);
+        } else {
+            iconView.setImageDrawable(drawable);
+            iconView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void setIconRes(int resId) {
+        if (iconView == null) {
+            return;
+        }
+        if (resId == 0) {
+            iconView.setImageDrawable(null);
+            iconView.setVisibility(View.GONE);
+        } else {
+            iconView.setImageResource(resId);
+            iconView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void setValueText(CharSequence text) {
+        if (valueView == null) {
+            return;
+        }
+        if (TextUtils.isEmpty(text)) {
+            valueView.setText("");
+            valueView.setVisibility(View.GONE);
+        } else {
+            valueView.setText(text);
+            valueView.setVisibility(View.VISIBLE);
+        }
     }
 
     public void setTitle(CharSequence title) {
@@ -169,11 +234,17 @@ public class VoyahOemSettingsRow extends LinearLayout {
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
         setAlpha(enabled ? 1f : 0.45f);
+        if (iconView != null) {
+            iconView.setEnabled(enabled);
+        }
         if (titleView != null) {
             titleView.setEnabled(enabled);
         }
         if (descriptionView != null) {
             descriptionView.setEnabled(enabled);
+        }
+        if (valueView != null) {
+            valueView.setEnabled(enabled);
         }
         if (chevronView != null) {
             chevronView.setEnabled(enabled);

@@ -100,6 +100,8 @@ echo "[2/5] Linking library resources with aapt2..."
     --proto-format \
     --non-final-ids \
     --auto-add-overlay \
+    --min-sdk-version 28 \
+    --target-sdk-version 30 \
     -I "$ANDROID_JAR" \
     --manifest "$MANIFEST" \
     --java "$BUILD_DIR/gen" \

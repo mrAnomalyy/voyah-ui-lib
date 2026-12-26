@@ -24,8 +24,11 @@ import java.util.List;
 
 import dev.anomalyy.voyahlibui.R;
 import dev.anomalyy.voyahlibui.oem.VoyahMatrixLayout;
+import dev.anomalyy.voyahlibui.oem.VoyahOemCard;
 import dev.anomalyy.voyahlibui.oem.VoyahOemConfirmDialog;
 import dev.anomalyy.voyahlibui.oem.VoyahOemFeatureCard;
+import dev.anomalyy.voyahlibui.oem.VoyahOemHeader;
+import dev.anomalyy.voyahlibui.oem.VoyahOemInputDialog;
 import dev.anomalyy.voyahlibui.oem.VoyahOemMetricSummaryView;
 import dev.anomalyy.voyahlibui.oem.VoyahOemNavRail;
 import dev.anomalyy.voyahlibui.oem.VoyahOemPaletteView;
@@ -62,7 +65,9 @@ public class StorybookActivity extends Activity {
             "08_oled_components",
             "09_oem_nav_and_tabs",
             "10_oem_rows_and_cards",
-            "11_oem_analytics_and_status"
+            "11_oem_analytics_and_status",
+            "12_oem_audio_center_kit",
+            "13_oem_input_dialog"
     };
 
     private FrameLayout rootHost;
@@ -165,6 +170,10 @@ public class StorybookActivity extends Activity {
             buildOemRowsAndCards(stage);
         } else if ("11_oem_analytics_and_status".equals(storyId)) {
             buildOemAnalyticsAndStatus(stage);
+        } else if ("12_oem_audio_center_kit".equals(storyId)) {
+            buildOemAudioCenterKit(stage);
+        } else if ("13_oem_input_dialog".equals(storyId)) {
+            buildOemInputDialog(stage);
         } else {
             buildOemOverview(stage);
         }
@@ -685,8 +694,19 @@ public class StorybookActivity extends Activity {
     private void buildOemRowsAndCards(FrameLayout stage) {
         stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
 
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout root = makeVerticalPage("VoyahOem* — Rows, Feature Cards & Pill Buttons");
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(40), dp(16), dp(40), dp(16));
+
+        TextView header = new TextView(this);
+        header.setText("VoyahOem* — Rows, Feature Cards & Pill Buttons");
+        header.setTextColor(Color.WHITE);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        header.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(12);
+        root.addView(header, hlp);
 
         // Switch rows & Settings rows container
         LinearLayout rowsCard = new LinearLayout(this);
@@ -701,6 +721,7 @@ public class StorybookActivity extends Activity {
         swStart.setTitle("Автозапуск Voyah Audio Center");
         swStart.setSubtitle("Переключатель слева (SWITCH_START)");
         swStart.setCheckedSilently(true);
+        compactSwitchRow(swStart);
         rowsCard.addView(swStart);
 
         VoyahOemSwitchRow swEnd = new VoyahOemSwitchRow(this);
@@ -708,6 +729,7 @@ public class StorybookActivity extends Activity {
         swEnd.setTitle("Удержание полосы (LKA)");
         swEnd.setSubtitle("Переключатель справа (SWITCH_END)");
         swEnd.setCheckedSilently(false);
+        compactSwitchRow(swEnd);
         rowsCard.addView(swEnd);
 
         VoyahOemSwitchRow swDisabled = new VoyahOemSwitchRow(this);
@@ -716,6 +738,7 @@ public class StorybookActivity extends Activity {
         swDisabled.setSubtitle("Недоступно в режиме «Спорт»");
         swDisabled.setCheckedSilently(false);
         swDisabled.setEnabled(false);
+        compactSwitchRow(swDisabled);
         rowsCard.addView(swDisabled);
 
         VoyahOemSettingsRow setChevron = new VoyahOemSettingsRow(this);
@@ -723,6 +746,7 @@ public class StorybookActivity extends Activity {
         setChevron.setDescription("Ежедневно к 08:00 · лимит 80%");
         setChevron.setShowChevron(true);
         setChevron.setShowDivider(true);
+        compactSettingsRow(setChevron);
         rowsCard.addView(setChevron);
 
         VoyahOemSettingsRow setInfoOnly = new VoyahOemSettingsRow(this);
@@ -730,11 +754,12 @@ public class StorybookActivity extends Activity {
         setInfoOnly.setDescription("Voyah Free H53 · Build 4.2.1 (информационная строка без шеврона)");
         setInfoOnly.setShowChevron(false);
         setInfoOnly.setShowDivider(false);
+        compactSettingsRow(setInfoOnly);
         rowsCard.addView(setInfoOnly);
 
         LinearLayout.LayoutParams rowsLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowsLp.bottomMargin = dp(24);
+        rowsLp.bottomMargin = dp(16);
         root.addView(rowsCard, rowsLp);
 
         // 3-column Feature Cards row
@@ -748,7 +773,8 @@ public class StorybookActivity extends Activity {
         fcActive.setCheckedSilently(true);
         fcActive.setShowSettings(true);
         fcActive.setShowInfo(true);
-        LinearLayout.LayoutParams fc1Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        fcActive.setPadding(dp(16), dp(14), dp(16), dp(12));
+        LinearLayout.LayoutParams fc1Lp = new LinearLayout.LayoutParams(0, dp(180), 1f);
         fc1Lp.rightMargin = dp(18);
         cardsRow.addView(fcActive, fc1Lp);
 
@@ -759,7 +785,8 @@ public class StorybookActivity extends Activity {
         fcInactive.setCheckedSilently(false);
         fcInactive.setShowSettings(false);
         fcInactive.setShowInfo(true);
-        LinearLayout.LayoutParams fc2Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        fcInactive.setPadding(dp(16), dp(14), dp(16), dp(12));
+        LinearLayout.LayoutParams fc2Lp = new LinearLayout.LayoutParams(0, dp(180), 1f);
         fc2Lp.rightMargin = dp(18);
         cardsRow.addView(fcInactive, fc2Lp);
 
@@ -770,25 +797,39 @@ public class StorybookActivity extends Activity {
         fcDisabled.setShowSettings(true);
         fcDisabled.setShowInfo(true);
         fcDisabled.setEnabled(false);
-        LinearLayout.LayoutParams fc3Lp = new LinearLayout.LayoutParams(0, dp(220), 1f);
+        fcDisabled.setPadding(dp(16), dp(14), dp(16), dp(12));
+        LinearLayout.LayoutParams fc3Lp = new LinearLayout.LayoutParams(0, dp(180), 1f);
         cardsRow.addView(fcDisabled, fc3Lp);
 
         LinearLayout.LayoutParams cardsRowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardsRowLp.bottomMargin = dp(24);
+        cardsRowLp.bottomMargin = dp(16);
         root.addView(cardsRow, cardsRowLp);
 
         // Pill buttons row: enabled vs disabled
         LinearLayout btnRow = makeRow();
+        ((LinearLayout.LayoutParams) btnRow.getLayoutParams()).bottomMargin = 0;
         btnRow.addView(makeOemPillButton("Сохранить", R.drawable.voyah_oem_pill_btn_primary, true));
         btnRow.addView(makeOemPillButton("Сохранить (off)", R.drawable.voyah_oem_pill_btn_primary, false));
         btnRow.addView(makeOemPillButton("Отмена", R.drawable.voyah_oem_pill_btn_secondary, true));
         btnRow.addView(makeOemPillButton("Отмена (off)", R.drawable.voyah_oem_pill_btn_secondary, false));
         root.addView(btnRow);
 
-        scroll.addView(root);
-        stage.addView(scroll, new FrameLayout.LayoutParams(
+        stage.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void compactSwitchRow(VoyahOemSwitchRow row) {
+        row.setMinimumHeight(dp(56));
+        row.setPaddingRelative(dp(20), dp(6), dp(20), dp(6));
+    }
+
+    private void compactSettingsRow(VoyahOemSettingsRow row) {
+        if (row.getChildCount() > 0) {
+            View content = row.getChildAt(0);
+            content.setMinimumHeight(dp(56));
+            content.setPaddingRelative(dp(24), dp(8), dp(24), dp(8));
+        }
     }
 
     private Button makeOemPillButton(String text, int bgRes, boolean enabled) {
@@ -883,6 +924,144 @@ public class StorybookActivity extends Activity {
         scroll.addView(root);
         stage.addView(scroll, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    // =========================================================================
+    // 12: OEM Audio Center Kit (Header, Scrollable TabBar, Card, Track Sliders)
+    // =========================================================================
+    private void buildOemAudioCenterKit(FrameLayout stage) {
+        stage.setBackgroundColor(getColor(R.color.voyah_oem_curtain_bg));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+
+        VoyahOemHeader header = new VoyahOemHeader(this);
+        header.setTitle("Voyah Audio Center");
+        header.setShowBackButton(true);
+        Button endPill = new Button(this);
+        endPill.setText("Сохранить пресет");
+        endPill.setTextColor(Color.WHITE);
+        endPill.setAllCaps(false);
+        endPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        endPill.setTypeface(VoyahOemTokens.regularTypeface());
+        endPill.setBackgroundResource(R.drawable.voyah_oem_pill_btn_secondary);
+        endPill.setPadding(dp(22), 0, dp(22), 0);
+        endPill.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        header.setEndView(endPill);
+        root.addView(header, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(72)));
+
+        VoyahOemTabBar tabBar = new VoyahOemTabBar(this);
+        tabBar.setScrollable(true);
+        tabBar.setTextSizeSp(19f);
+        tabBar.setTabs(Arrays.<CharSequence>asList(
+                "Яндекс Музыка",
+                "Навигация",
+                "Bluetooth",
+                "Радио",
+                "Системные звуки",
+                "Видеопоток"
+        ));
+        tabBar.setSelectedIndex(0);
+        tabBar.setTabBadge(2, true);
+        tabBar.setTabBadge(4, true);
+        LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
+        tabLp.setMargins(dp(24), 0, dp(24), dp(20));
+        root.addView(tabBar, tabLp);
+
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(24), 0, dp(24), dp(24));
+
+        VoyahOemCard settingsCard = new VoyahOemCard(this);
+        settingsCard.setShowDividers(true);
+
+        VoyahOemSettingsRow routeRow = new VoyahOemSettingsRow(this);
+        routeRow.setIconRes(R.drawable.voyah_ic_drive_comfort);
+        routeRow.setTitle("Маршрут звука");
+        routeRow.setDescription("Направлять поток на все динамики салона");
+        routeRow.setValueText("Мультимедиа");
+        routeRow.setShowChevron(true);
+        routeRow.setShowDivider(false);
+        compactSettingsRow(routeRow);
+        settingsCard.addView(routeRow);
+
+        VoyahOemSettingsRow duckRow = new VoyahOemSettingsRow(this);
+        duckRow.setIconRes(R.drawable.voyah_ic_adb_wifi);
+        duckRow.setTitle("Приоритет источника");
+        duckRow.setDescription("Приглушать музыку при подсказках навигации");
+        duckRow.setValueText("Средний");
+        duckRow.setShowChevron(true);
+        duckRow.setShowDivider(false);
+        compactSettingsRow(duckRow);
+        settingsCard.addView(duckRow);
+
+        VoyahOemSettingsRow crossRow = new VoyahOemSettingsRow(this);
+        crossRow.setIconRes(R.drawable.voyah_ic_settings_gear);
+        crossRow.setTitle("Кроссовер сабвуфера");
+        crossRow.setValueText("80 Гц");
+        crossRow.setShowChevron(false);
+        crossRow.setShowDivider(false);
+        compactSettingsRow(crossRow);
+        settingsCard.addView(crossRow);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = dp(20);
+        body.addView(settingsCard, cardLp);
+
+        VoyahOemCard sliderCard = new VoyahOemCard(this);
+        sliderCard.setShowDividers(false);
+        sliderCard.setPadding(dp(28), dp(22), dp(28), dp(22));
+
+        VoyahOemTrackSlider enabledSlider = new VoyahOemTrackSlider(this);
+        enabledSlider.setTitle("Громкость потока (Яндекс Музыка)");
+        enabledSlider.setValueText("74%");
+        enabledSlider.setMinMaxLabels("0%", "100%");
+        enabledSlider.setRange(0, 100);
+        enabledSlider.setProgressSilently(74);
+        enabledSlider.setEnabled(true);
+        LinearLayout.LayoutParams esLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        esLp.bottomMargin = dp(22);
+        sliderCard.addView(enabledSlider, esLp);
+
+        VoyahOemTrackSlider disabledSlider = new VoyahOemTrackSlider(this);
+        disabledSlider.setTitle("Ограничение ночной громкости");
+        disabledSlider.setValueText("40%");
+        disabledSlider.setMinMaxLabels("0%", "100%");
+        disabledSlider.setRange(0, 100);
+        disabledSlider.setProgressSilently(40);
+        disabledSlider.setEnabled(false);
+        sliderCard.addView(disabledSlider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        body.addView(sliderCard, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        stage.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    // =========================================================================
+    // 13: OEM Input Dialog (over Audio Center Kit background)
+    // =========================================================================
+    private void buildOemInputDialog(FrameLayout stage) {
+        buildOemAudioCenterKit(stage);
+
+        VoyahOemInputDialog dialog = new VoyahOemInputDialog(this);
+        dialog.setTitle("Название стиля")
+                .setMessage("Введите имя для нового пресета темы.")
+                .setHint("Например: Night Obsidian")
+                .setText("Midnight Blue")
+                .setCancelButton("Отмена", () -> {})
+                .setConfirmButton("Сохранить", text -> {})
+                .show(stage);
     }
 
     // =========================================================================

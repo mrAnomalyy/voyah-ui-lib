@@ -26,6 +26,11 @@ public class VoyahOemTrackSlider extends LinearLayout {
         void onProgressChanged(int progress, boolean fromUser);
     }
 
+    public interface OnTrackingListener {
+        void onStartTrackingTouch(VoyahOemTrackSlider slider);
+        void onStopTrackingTouch(VoyahOemTrackSlider slider);
+    }
+
     private static final int COLOR_TRACK_BG = 0x4D878D9D;
     private static final int COLOR_TRACK_PROGRESS = VoyahOemTokens.COLOR_TILE_ACTIVE;
     private static final int COLOR_THUMB = Color.WHITE;
@@ -46,6 +51,7 @@ public class VoyahOemTrackSlider extends LinearLayout {
     private int maxValue = 100;
     private boolean suppressCallback = false;
     private OnProgressChangedListener progressListener;
+    private OnTrackingListener trackingListener;
 
     public VoyahOemTrackSlider(Context context) {
         super(context);
@@ -137,10 +143,18 @@ public class VoyahOemTrackSlider extends LinearLayout {
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStartTrackingTouch(SeekBar bar) {
+                if (trackingListener != null) {
+                    trackingListener.onStartTrackingTouch(VoyahOemTrackSlider.this);
+                }
+            }
 
             @Override
-            public void onStopTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {
+                if (trackingListener != null) {
+                    trackingListener.onStopTrackingTouch(VoyahOemTrackSlider.this);
+                }
+            }
         });
 
         bottomRow.addView(seekBar, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
@@ -285,5 +299,22 @@ public class VoyahOemTrackSlider extends LinearLayout {
 
     public void setOnProgressChangedListener(OnProgressChangedListener listener) {
         this.progressListener = listener;
+    }
+
+    public void setOnTrackingListener(OnTrackingListener listener) {
+        this.trackingListener = listener;
+    }
+
+    public SeekBar getSeekBar() {
+        return seekBar;
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        super.setEnabled(enabled);
+        if (seekBar != null) {
+            seekBar.setEnabled(enabled);
+        }
+        setAlpha(enabled ? 1f : 0.45f);
     }
 }
